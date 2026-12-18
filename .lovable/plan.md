@@ -2,7 +2,7 @@
 
 ## Summary
 
-A new route `/builder` with three steps (designs, sizes and quantities, result). The customer's choices are saved server-side as an immutable "built sheet"; the cart holds only its id. Quote and checkout both price it through one shared function built on the existing `pricing-core.ts` helpers, unchanged. No dependency changes. `/upload`, `/build`, `DropZone.tsx` and `pricing-core.ts` are not edited.
+A new route `/builder` with three steps (designs, sizes and quantities, result). The customer's choices are saved server-side as an immutable "built sheet"; the cart holds only its id. Quote and checkout both price it through one shared function built on the existing `pricing-core.ts` helpers, unchanged. No dependency changes.
 
 ## Flow
 
@@ -74,7 +74,7 @@ else                              -> DIY path (existing, unchanged)
 ## Cart
 
 - `src/lib/cart-store.ts`: `kind` gains `"built"`; new optional fields `built_sheet_id`, `design_count`, `piece_count`. Additive, so the `bt-cart-v2` key is not bumped and existing carts keep working.
-- `src/routes/cart.tsx`: add `built_sheet_id` to the per-item payload; show "N designs · M pieces" on built lines. Nothing else.
+- `src/routes/cart.tsx`: add `built_sheet_id` to the per-item payload; show "N designs · M pieces" on built lines.
 
 ## Wizard UI
 
