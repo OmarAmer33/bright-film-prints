@@ -81,7 +81,7 @@ else                              -> DIY path (existing, unchanged)
 - `src/routes/builder.tsx`: route, head meta, step state held in memory. Prices come only from the server quote.
 - `src/components/builder/DesignUploader.tsx`: multi-file picker/drop area posting each file to the existing endpoint. Files whose size cannot be read are refused at this step.
 - `src/components/builder/SizeRows.tsx`: per design, rows of qty / width / height, add and remove row, aspect lock on by default with an unlock toggle, DPI badge (`width_px / width_in`: 300+ good; 150–299 "may print soft"; below 150 "likely to print poorly"), and "prints well up to X inches wide" from `width_px / 300`.
-- `src/components/builder/SheetPreview.tsx`: SVG of the 22-inch strip drawn from the server layout, thumbnails in each cell, unused paid film shaded. Drawn cells are capped for very large quantities with a "+N more rows" marker.
+- `src/components/builder/SheetPreview.tsx`: SVG of the 22-inch strip drawn from the server layout, thumbnails in each cell, unused paid film shaded. Drawn cells are capped for very large quantities.
 - `src/components/builder/ResultPanel.tsx`: `describeBreakdown` line, each sheet's price, total, the single advisor line, Add to cart.
 
 ## Admin
@@ -102,7 +102,7 @@ Modify:
 - `src/lib/cart-store.ts`, `src/routes/cart.tsx`
 - `src/lib/admin.orders.functions.ts`, `src/routes/admin_.orders.$id.tsx`
 
-Not touched: `pricing-core.ts`, `pricing.functions.ts`, `sheet-length.server.ts`, `upload.tsx`, `build.tsx`, `DropZone.tsx`, `api/uploads.upload.ts`, the Stripe webhook, `email.server.ts`, `__root.tsx`, `package.json`, `bun.lock`.
+Not touched: `pricing-core.ts`, `pricing.functions.ts`, `upload.tsx`, `build.tsx`, `DropZone.tsx`, `api/uploads.upload.ts`, the Stripe webhook, `__root.tsx`, `package.json`, `bun.lock`.
 
 ## Verification
 
@@ -115,15 +115,11 @@ Not touched: `pricing-core.ts`, `pricing.functions.ts`, `sheet-length.server.ts`
 
 1. **No print-ready file is produced.** The preview is a schematic. Compositing a real 22-inch-wide file at print resolution needs an imaging package, which the no-dependency rule excludes. In this phase the shop lays the sheet out from the admin list. If Phase A must output a print file, that needs a decision before build.
 2. **"Derived from the uploads rows".** With the aspect lock removable, width and height are customer inputs by design, so the price depends on the uploads only in that each must exist and be readable. The server does not force sizes to match the file's proportions. Say so if it should.
-3. **"Largest-quantity design".** A design can have several rows with different heights, and the formula needs one height and one `per_row`. I read it as the single row with the largest qty. The alternative is the design with the largest total qty, using its largest-qty row.
-4. **Advisor is conservative.** It ignores empty cells in a partly filled last row, exactly as the formula is written.
+3. **"Largest-quantity design".** A design can have several rows with different heights, and the formula needs one height and one `per_row`. I read it as the single row with the largest qty. The alternative is the design with the largest total qty.
+4. **Advisor is conservative.** It ignores empty cells in a partly filled last row, as the formula is written.
 5. **Sheet boundaries.** Summing and then splitting at 30 ft can leave a row straddling two sheets on paper. The existing DIY path has the same property. A piece taller than 30 ft is not rejected by `computeSheet`; I propose rejecting height above 360 inches in the wizard validator.
 6. **PDF designs** have inches but no pixels, so `width_px / width_in` cannot be computed. Proposed: no DPI badge, a neutral "PDF, resolution not checked" note, default size taken from the file.
 7. **DPI wording differs from `/upload`**, whose badge calls 150–299 "Should print well". The wizard uses the wording specified here; `/upload` stays as it is.
 8. **Abandoned sheets** stay in the two tables when a cart is never checked out. No cleanup job in this phase. The `upload_id` foreign key also means a future test-data cleanup must delete built sheet rows before their uploads.
 9. **Refreshing the wizard loses progress**, since step state is in memory.
 10. **Entry points.** No links to `/builder` are added on the home page or header in this plan; it is reachable by URL until you say where it should be linked.
-
-## Optional ideas
-
-- `built_sheets.customer_id` to show past builds on the account page.
