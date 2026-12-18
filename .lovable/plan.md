@@ -41,7 +41,7 @@ New pure file `src/lib/builder-core.ts`, one function `composeBuiltSheet(rows)`:
 
 1. For each row call `computeSheet({ design_w: width_in, design_h: height_in, qty })`.
 2. Reject the whole sheet if any row returns `over_width` or `length_in <= 0`, or has `height_in > 360`.
-   These checks live inside `composeBuiltSheet`, so they run on every call: at quote, at save, and at checkout against the stored rows.
+   These checks are inside `composeBuiltSheet`, so they run at quote, at save, and at checkout against the STORED rows.
 3. `total = sum(length_in)`.
 4. `breakdownForLength(total)` once, on the sum.
 5. Advisor: `paid = sum(size_ft * 12 * count)`, `slack = paid - total`. Take the single size row with the largest `qty`, first wins a tie (confirmed reading); `extra_rows = floor(slack / (height_in + GAP))`, `extra_pieces = extra_rows * per_row`. Return the advisor only when `extra_rows >= 1`, otherwise null.
@@ -118,8 +118,8 @@ Not touched: `pricing-core.ts`, `build.tsx`, `SiteHeader.tsx`, `index.tsx`, `Dro
 ## Verification
 
 - Unit tests for `composeBuiltSheet`: sum-before-breakdown (two rows that share one sheet), over-width, zero-size and over-360 rejection, advisor shown and hidden, the multi-sheet case. No test package exists; these run with bun's built-in runner, no package change. If that fails I stop and report.
-- Checkout called with a wrong `claimed_breakdown`, with none, and with mixed fields: all three rejected.
-- A wholesaler and a DIY cart line checked through to the Stripe redirect to confirm both existing paths behave as before.
+- Checkout with a wrong `claimed_breakdown`, with none, and with mixed fields: all rejected.
+- A wholesaler and a DIY line taken to the Stripe redirect, to confirm both existing paths are unchanged.
 - Browser run of the three steps at 390 and 1366 wide.
 - `/upload` re-checked in the browser after the badge swap: both modes, upload, badge at each of the three levels, add to cart.
 
