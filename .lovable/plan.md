@@ -31,7 +31,7 @@ Checkout            createCheckout({ built_sheet_id, claimed_breakdown })
 - `sort_order integer` not null
 - indexes on `built_sheet_id` and `upload_id`
 
-Row-level security enabled on both with no policies, so only server code (service role) can read or write, the same pattern as `webhook_events`. Rows are never updated; re-adding creates a new sheet. No length, sheet count, breakdown or price is stored.
+RLS on both with no policies: service role only, like `webhook_events`. Rows are never updated; re-adding creates a new sheet. No length, sheet count, breakdown or price is stored.
 
 No existing table changes. `order_items.builder_project_ref` (exists, unused) will hold the `built_sheet_id`.
 
@@ -49,7 +49,7 @@ New pure file `src/lib/builder-core.ts`, one function `composeBuiltSheet(rows)`:
 
 New `src/lib/builder.server.ts`:
 - `validateBuiltRows(raw)`: keeps only `upload_id`, `qty`, `width_in`, `height_in`; everything else in the payload is dropped. Limits: 1–20 designs, 1–50 rows, qty integer 1–100,000, width > 0 and <= `USABLE_WIDTH`, height > 0 and <= 360.
-- `resolveBuiltSheet(rows)`: loads each `uploads` row with the admin client and fails closed with `UNREADABLE_SIZE_MSG` if a row is missing or has no readable size; computes DPI server-side; loads `pricing_config`; runs `composeBuiltSheet` then `priceBreakdown`.
+- `resolveBuiltSheet(rows)`: loads each `uploads` row, failing closed with `UNREADABLE_SIZE_MSG` if one is missing or unreadable; loads `pricing_config`; runs `composeBuiltSheet` then `priceBreakdown`.
 - `loadBuiltSheetRows(id)`: reads stored rows in `sort_order`. Checkout passes them through `validateBuiltRows` and `resolveBuiltSheet` again, the same two functions the quote uses.
 
 New `src/lib/builder.functions.ts`:
@@ -69,12 +69,12 @@ else                              -> DIY path (existing, unchanged)
 - Existing carts never send `built_sheet_id`, so both existing branches are unaffected.
 - An item with `built_sheet_id` plus any of `upload_id`, `design_w`, `design_h`, `job_qty` is rejected as malformed rather than guessed at.
 - Wizard path: load stored rows, re-validate, `resolveBuiltSheet`, wrap the summed length in a `SheetComputation` and pass it to the existing `buildQuote`, so everything after it in the loop (normalized breakdown, `breakdownsEqual` against `claimed_breakdown`, `ResolvedJob`, totals, Stripe line) is the existing code.
-- The guard is the same `breakdownsEqual` check with the same error text. For the wizard path `claimed_breakdown` is required; a missing one is rejected. Today's two paths skip the comparison when it is absent, and that stays as it is.
-- Order rows: one per sheet tier as today, `source: "builder"`, `builder_project_ref = built_sheet_id`, notes like `Built sheet · 3 designs · 45 pieces`.
+- Same `breakdownsEqual` guard, same error text. For the wizard path `claimed_breakdown` is required; a missing one is rejected. Today's two paths skip the comparison when it is absent, and that stays as it is.
+- Order rows: one per sheet tier as today, `source: "builder"`, `builder_project_ref = built_sheet_id`, a summary note.
 
 ## Cart
 
-- `src/lib/cart-store.ts`: `kind` gains `"built"`; new optional fields `built_sheet_id`, `design_count`, `piece_count`. Additive, so the `bt-cart-v2` key is not bumped and existing carts keep working.
+- `src/lib/cart-store.ts`: `kind` gains `"built"`; new optional fields `built_sheet_id`, `design_count`, `piece_count`. Additive; `bt-cart-v2` is not bumped.
 - `src/routes/cart.tsx`: add `built_sheet_id` to the per-item payload; show "N designs · M pieces" on built lines.
 
 ## Wizard UI
@@ -89,9 +89,9 @@ else                              -> DIY path (existing, unchanged)
 
 New `src/components/upload/DpiBadge.tsx`: 300+ good; 150–299 "may print soft"; below 150 "likely to print poorly". Used by the wizard and by `/upload`.
 
-In `src/routes/upload.tsx` the only edits are: delete the local `DpiBadge` function (lines 556–591) and import the shared one; the call on line 541 stays as written. The "Sharpen this?" link shown below 150 is kept, as an option of the shared badge that `/upload` turns on. Nothing else in that file changes.
+In `src/routes/upload.tsx` the only edits are: delete the local `DpiBadge` function (lines 556–591) and import the shared one; the call on line 541 stays as written. The "Sharpen this?" link below 150 is kept as an option `/upload` turns on. Nothing else in that file changes.
 
-One thing outside that exception: the gang sheet hint on lines 415–416 has its own inline "~N DPI" sentence with a below-150 note. It is not the badge, so this plan leaves it; say if it should adopt the same wording.
+Outside that exception: the gang sheet hint on lines 415–416 has its own inline "~N DPI" sentence with a below-150 note ("Low resolution for print"). It is not the badge, so it is left; say if it should match.
 
 ## Admin
 
@@ -125,10 +125,10 @@ Not touched: `pricing-core.ts`, `build.tsx`, `SiteHeader.tsx`, `index.tsx`, `Dro
 
 ## Decisions recorded
 
-- **Route: `/builder`.** Correction to the review note: the path taken by a redirect is `/build`, not `/builder`. Verified three ways today: `src/routes/` has `build.tsx` and no `builder.tsx`; `routeTree.gen.ts` registers `/build` only; on the running app `/build` answers 307 to `/upload?mode=wholesaler` while `/builder` and `/sheet-builder` both answer 404. If the one-letter difference from `/build` is unwelcome, `/sheet-builder` is equally free; the plan uses `/builder` unless told otherwise.
+- **Route: `/builder`.** Correction to the review note: the path taken by a redirect is `/build`, not `/builder`. Verified today: `src/routes/` has `build.tsx` and no `builder.tsx`; `routeTree.gen.ts` registers `/build` only; on the running app `/build` answers 307 to `/upload?mode=wholesaler`, while `/builder` and `/sheet-builder` both answer 404. `/sheet-builder` is equally free if the one-letter difference from `/build` is unwelcome.
 - **Unlinked on purpose.** No header or home page links. The route is verified by URL on the published build first and linked in a separate change.
-- **No print file.** The shop lays out from the admin table, as it already works from customer artwork on every path.
-- **Aspect ratio stays unlockable.** Price follows the stated size; the 2% warning is about print quality only.
+- **No print file.** The shop lays out from the admin table.
+- **Aspect ratio stays unlockable**, with the 2% warning.
 - **Refresh loses wizard progress.** Accepted for this phase.
 
 ## Pricing changes between add-to-cart and checkout
