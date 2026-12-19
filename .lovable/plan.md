@@ -32,6 +32,10 @@ Recommendation: fix, do not remove PDF. The library works in the production runt
 
 How the cause is read back: after you publish, I read the published logs filtered on `readPdfDims`. A PDF that still fails will show its real error there.
 
+4. Unreadable-file copy, `src/components/builder/DesignUploader.tsx` line 24, the builder's own string only. For a PDF: "We couldn't read the page size of {name}. Export it again as a standard, unprotected PDF, or upload a PNG or JPG instead." For a PNG or JPG: "We couldn't read the size of {name}. Save it again as a PNG or JPG and upload that copy."
+
+Left alone, and reported here as you asked: `/upload` shows the shared `UNREADABLE_SIZE_MSG` from `pricing-core.ts` (upload.tsx lines 390 and 428), and the builder's server check (`builder.server.ts` line 27), the quote function and `sheet-length.server.ts` throw the same constant. All of those still say "Please re-upload it." Changing them means either editing `pricing-core.ts` or overriding the text in `/upload`; neither is in this plan.
+
 This same endpoint feeds `/upload`, so PDF gang sheets there are failing on the published site in the same way today; the fix covers both.
 
 ## Defect 2 — pluralisation
@@ -43,7 +47,7 @@ Add `countLabel(n, singular, plural?)` to `src/lib/utils.ts` and use it in:
 - `ResultPanel.tsx` advisor line: "1 more of … fits" versus "18 more of … fit".
 - Admin manifest (`src/routes/admin_.orders.$id.tsx`): check the row and piece counts and fix any that fail for 1.
 
-Also found: the `/upload` cart label reads "1 × 4″×4″ prints". I will fix it to "print" for a quantity of 1 unless you want `/upload` left alone.
+- `src/routes/upload.tsx` cart label: "1 × 4″×4″ print" for a quantity of one, "prints" otherwise.
 
 ## Defect 3 — "Section N of M"
 
@@ -58,7 +62,13 @@ Why: the windows are positions along one continuous strip, so the label states a
 
 One shared rule, in `src/lib/builder-core.ts` beside `dpiTone`:
 
-`effectiveDpi(width_px, height_px, width_in, height_in)` returns the lower of `width_px / width_in` and `height_px / height_in`, rounded to a whole number, so the level always matches the number shown. If the pixel height is unknown it falls back to the horizontal value.
+- Lift the literal `0.02` in `ratioDistorted` to one named constant, `RATIO_TOLERANCE = 0.02`. `ratioDistorted` keeps its behaviour and reads the constant. There is no second 2%.
+- Add `effectiveDpi(width_px, height_px, width_in, height_in)`. It calls `ratioDistorted(width_in, height_in, width_px / height_px)`:
+  - not distorted (within the tolerance): horizontal DPI alone, `width_px / width_in`. A rounded display height such as 16.667 can never drop a tier.
+  - distorted (outside the tolerance, the case where the stretch warning shows): the lower of horizontal and vertical.
+  - pixel height unknown: horizontal.
+
+Because the badge and the warning both go through `ratioDistorted`, they cannot disagree.
 
 Callers, both through the same helper and the same `DpiBadge`:
 
@@ -67,7 +77,15 @@ Callers, both through the same helper and the same `DpiBadge`:
 
 `DpiBadge.tsx` keeps its `dpi` prop and thresholds. The gang-sheet flow on `/upload` has no free height and is unchanged. "Prints well up to X inches wide" stays as width guidance.
 
-Expected: 900 × 600 px at 3 × 400 in shows "likely to print poorly / 2 DPI"; at 3 × 2 in it still shows "Print-ready / 300 DPI".
+Tests added to `builder-core.test.ts`:
+
+- Aspect-locked, non-integer height: 900 × 600 px at 2.5 × 1.667 in gives 360 and "good"; 900 × 600 px at 3 × 2 in gives 300 and "good". Neither drops a tier.
+- Distorted: 900 × 600 px at 3 × 400 in gives 1.5 and "poor".
+- Just inside the tolerance (ratio off by under 2%): the horizontal value is returned.
+- Just outside the tolerance: the minimum is returned.
+- Unknown pixel height: horizontal.
+
+Note on your example: 900 × 600 px at 2.5 in wide is 360 DPI horizontally, so the badge will read "Print-ready / 360 DPI", not 300. The test asserts it stays "good"; say so if you meant a different size.
 
 ## Files
 
@@ -77,7 +95,7 @@ Expected: 900 × 600 px at 3 × 400 in shows "likely to print poorly / 2 DPI"; a
 - `src/components/builder/ResultPanel.tsx`, `SheetPreview.tsx`, `SizeRows.tsx`
 - `src/routes/cart.tsx`, `src/routes/upload.tsx`, `src/routes/admin_.orders.$id.tsx` (only if a count string is wrong)
 
-Not touched: `pricing-core.ts`, package.json, bun.lock, vite.config.ts, `drizzle/migrations/`, checkout, the database.
+Not published. Not touched: `pricing-core.ts`, package.json, bun.lock, vite.config.ts, `drizzle/migrations/`, checkout, the database.
 
 ## Verification, and what cannot be verified here
 
@@ -98,7 +116,3 @@ Test data: checks 3 and 4 add upload rows through the preview. I will list their
 
 - The `cjs` path is a deep import. It is stable for pdf-lib 1.17.1, but a future upgrade must re-run check 3. The code comment will say so.
 - There is no automated guard for this class of fault: it appears only in a production build run under workerd, and the project has no tool for that installed. Adding one would be a dependency change, so it is not proposed.
-
-## Optional ideas
-
-- For a PDF that genuinely cannot be read, replace the builder's "Please re-upload it" with advice that can work: export as a standard, unprotected PDF, or upload PNG or JPG.
