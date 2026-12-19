@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/brand/SiteHeader";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { GradientButton } from "@/components/brand/GradientButton";
 import { DropZone, type UploadResult } from "@/components/upload/DropZone";
+import { DpiBadge } from "@/components/upload/DpiBadge";
 import { PRESETS, PresetPicker } from "@/components/upload/PresetPicker";
 import {
   computeSheet,
@@ -549,43 +550,6 @@ function QuotePanel({
         </GradientButton>
         {addedMsg && <p className="mt-2 font-mono text-xs text-stone">{addedMsg}</p>}
       </div>
-    </div>
-  );
-}
-
-function DpiBadge({ dpi }: { dpi: number }) {
-  // TODO(Chai-confirm): DPI thresholds are soft. DTF on fabric forgives more than paper —
-  // confirm the real-world floor for the production printer before launch.
-  let tone: "good" | "ok" | "soft" = "good";
-  let label = "Print-ready";
-  let note = "";
-  if (dpi < 150) {
-    tone = "soft";
-    label = "May look soft";
-    note = "We recommend sharpening, but you can still order.";
-  } else if (dpi < 300) {
-    tone = "ok";
-    label = "Should print well";
-  }
-  const styles: Record<typeof tone, string> = {
-    good: "border-emerald-500/40 bg-emerald-500/10 text-emerald-700",
-    ok: "border-gold/50 bg-gold/15 text-ink",
-    soft: "border-ember/40 bg-ember/10 text-ember",
-  };
-  return (
-    <div className={`mt-4 rounded-soft border px-3 py-2 text-sm ${styles[tone]}`}>
-      <div className="flex items-center justify-between">
-        <span className="font-bold">{label}</span>
-        <span className="font-mono text-xs">{dpi} DPI</span>
-      </div>
-      {note && (
-        <div className="mt-1 text-xs">
-          {note}{" "}
-          <a href="/tools/upscale" className="underline underline-offset-2">
-            Sharpen this?
-          </a>
-        </div>
-      )}
     </div>
   );
 }

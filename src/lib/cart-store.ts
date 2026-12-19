@@ -16,7 +16,10 @@ export type CartBreakdownLine = {
 export type CartItem = {
   id: string;
   source: "upload" | "builder";
-  kind: "diy" | "wholesaler";
+  kind: "diy" | "wholesaler" | "built";
+  built_sheet_id?: string;
+  design_count?: number;
+  piece_count?: number;
   // DIY context
   design_w?: number;
   design_h?: number;

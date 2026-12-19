@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep composed-sheet computation in builder-core.ts and server resolution in builder.server.ts; quote and checkout share them to prevent pricing divergence.
+- Built-sheet tables are service-role only, immutable inputs; no stored length, breakdown or price. Checkout must revalidate and reprice their rows.

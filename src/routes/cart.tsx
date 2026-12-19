@@ -67,7 +67,11 @@ function CartPage() {
       // ONE payload entry per job. Server reprices each job exactly once from
       // its dimensions and compares against claimed_breakdown for tamper checks.
       const payload: CheckoutInput = {
-        items: items.map((i) => ({
+        items: items.map((i) => i.built_sheet_id ? {
+          source: "builder",
+          built_sheet_id: i.built_sheet_id,
+          claimed_breakdown: i.breakdown.map(b => ({ size_ft: b.size_ft, count: b.count })),
+        } : ({
           source: i.source,
           design_w: i.design_w,
           design_h: i.design_h,
@@ -118,6 +122,7 @@ function CartPage() {
                     {i.label ?? (i.source === "upload" ? "Uploaded art" : "Built sheet")}
                   </div>
                   <div className="mt-1 text-xs text-stone">
+                    {i.kind === "built" && <span>{i.design_count} designs · {i.piece_count} pieces · </span>}
                     {describeBreakdown(i.breakdown)} sheet{totalSheets(i.breakdown) === 1 ? "" : "s"}
                     {i.per_piece ? ` · ~$${i.per_piece.toFixed(2)} / piece` : ""}
                   </div>

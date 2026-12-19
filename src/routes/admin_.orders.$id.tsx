@@ -197,6 +197,15 @@ function OrderView({ order, reload }: { order: AdminOrderDetail; reload: () => v
 
       <LabelGenerator order={order} reload={reload} />
 
+      {Array.from(new Map(order.items.filter(it => it.built_sheet_id).map(it => [it.built_sheet_id, it])).values()).map((it, n) => (
+        <section key={it.built_sheet_id} className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-ink">Built sheet {n + 1} — artwork manifest</h2>
+          <p className="mt-2 text-xs text-stone">Lay out these rows from the original artwork. No composited print file is generated.</p>
+          <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-line text-stone"><th className="p-2">Artwork</th><th className="p-2">Size (in)</th><th className="p-2">Quantity</th><th className="p-2">Pieces across</th><th className="p-2">Rows</th><th className="p-2">File</th></tr></thead><tbody>
+            {it.manifest.map((r, i) => <tr key={i} className="border-b border-line text-ink"><td className="p-2">{!r.is_pdf && r.download_url ? <img src={r.download_url} alt={`Artwork ${i + 1}`} width={64} height={64} loading="lazy" className="h-16 w-16 object-contain" /> : <span className="text-xs">PDF</span>}</td><td className="p-2 whitespace-nowrap">{r.width_in} × {r.height_in}</td><td className="p-2">{r.qty}</td><td className="p-2">{r.per_row}</td><td className="p-2">{r.rows}</td><td className="p-2">{r.download_url ? <a href={r.download_url} target="_blank" rel="noopener" className="underline">Open original file</a> : "Unavailable"}</td></tr>)}
+          </tbody></table></div>
+        </section>
+      ))}
       <div className="rounded-2xl border border-line bg-white p-6 shadow-sm">
         <h2 className="font-display text-lg font-bold text-ink">Items</h2>
         <div className="mt-4 overflow-x-auto">

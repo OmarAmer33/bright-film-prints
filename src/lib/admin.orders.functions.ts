@@ -63,7 +63,8 @@ export const listAdminOrders = createServerFn({ method: "GET" }).handler(
 
 
 type UploadFile = { id: string; download_url: string | null; width_px: number | null; height_px: number | null; status: string } | null;
-export type AdminOrderItem = { id: string; source: string; size_ft: number; quantity: number; unit_price: number; line_total: number; notes: string | null; dpi_ok: boolean | null; file: UploadFile };
+export type BuiltManifestRow = { upload_id: string; width_in: number; height_in: number; qty: number; per_row: number; rows: number; download_url: string | null; is_pdf: boolean };
+export type AdminOrderItem = { id: string; source: string; size_ft: number; quantity: number; unit_price: number; line_total: number; notes: string | null; dpi_ok: boolean | null; file: UploadFile; built_sheet_id: string | null; manifest: BuiltManifestRow[] };
 export type AdminOrderDetail = { id: string; created_at: string; email: string; status: string; subtotal: number; shipping_fee: number; rush_fee: number; tax: number; total: number; rewards_earned: number; rewards_redeemed: number; is_rush: boolean; shipping_address: any | null; notes: string | null; tracking_number: string | null; carrier: string | null; label_url: string | null; customer_id: string | null; customer_email: string | null; customer_name: string | null; is_guest: boolean; items: AdminOrderItem[] };
 
 
@@ -99,7 +100,7 @@ export const getAdminOrderDetail = createServerFn({ method: "POST" })
     }
 
     const { data: items, error: itemsErr } = await supabaseAdmin.from("order_items")
-      .select("id, source, size_ft, quantity, unit_price, line_total, notes, dpi_ok")
+      .select("id, source, size_ft, quantity, unit_price, line_total, notes, dpi_ok, builder_project_ref")
       .eq("order_id", data.orderId).order("created_at", { ascending: true });
     if (itemsErr) throw itemsErr;
     const parseUploadId = (notes: string | null): string | null => {
@@ -113,6 +114,22 @@ export const getAdminOrderDetail = createServerFn({ method: "POST" })
       const { data: ups } = await supabaseAdmin.from("uploads").select("id, file_url, width_px, height_px, status").in("id", uploadIds);
       for (const u of ups ?? []) uploadsById[u.id] = u as any;
     }
+    const manifests = new Map<string, BuiltManifestRow[]>();
+    for (const ref of new Set((items ?? []).map(it => it.builder_project_ref).filter(Boolean))) {
+      if (!ref) continue;
+      const { loadBuiltSheetRows } = await import("./builder.server");
+      const { composeBuiltSheet } = await import("./builder-core");
+      const composed = composeBuiltSheet(await loadBuiltSheetRows(ref));
+      const manifest: BuiltManifestRow[] = [];
+      for (const row of composed.layout) {
+        const { data: upload, error: uploadError } = await supabaseAdmin.from("uploads").select("file_url").eq("id", row.upload_id).single();
+        if (uploadError) throw uploadError;
+        const { data: signed, error: signedError } = await supabaseAdmin.storage.from("uploads").createSignedUrl(upload.file_url, 3600);
+        if (signedError) throw signedError;
+        manifest.push({ upload_id: row.upload_id, width_in: row.width_in, height_in: row.height_in, qty: row.qty, per_row: row.per_row, rows: row.rows, download_url: signed?.signedUrl ?? null, is_pdf: upload.file_url.toLowerCase().endsWith(".pdf") });
+      }
+      manifests.set(ref, manifest);
+    }
     const itemsOut: AdminOrderItem[] = [];
     for (const it of items ?? []) {
       const uid = parseUploadId(it.notes);
@@ -122,7 +139,7 @@ export const getAdminOrderDetail = createServerFn({ method: "POST" })
         const { data: signed } = await supabaseAdmin.storage.from("uploads").createSignedUrl(u.file_url, 3600);
         file = { id: uid, download_url: signed?.signedUrl ?? null, width_px: u.width_px, height_px: u.height_px, status: u.status };
       }
-      itemsOut.push({ id: it.id, source: it.source, size_ft: it.size_ft, quantity: it.quantity, unit_price: it.unit_price, line_total: it.line_total, notes: it.notes, dpi_ok: it.dpi_ok, file });
+      itemsOut.push({ id: it.id, source: it.source, size_ft: it.size_ft, quantity: it.quantity, unit_price: it.unit_price, line_total: it.line_total, notes: it.notes, dpi_ok: it.dpi_ok, file, built_sheet_id: it.builder_project_ref, manifest: (it.builder_project_ref && manifests.get(it.builder_project_ref)) || [] });
     }
     return { ...(order as any), customer_id: order.customer_id, customer_email, customer_name, is_guest: !order.customer_id, items: itemsOut } as AdminOrderDetail;
   });

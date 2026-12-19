@@ -14,6 +14,7 @@ import {
 } from "./pricing-core";
 import { resolveSheetLengthIn } from "./sheet-length.server";
 import { GUEST_EMAIL_PLACEHOLDER } from "./order-constants";
+import { validateWizardCheckout } from "./builder-core";
 
 // ---------------- Input validation ----------------
 // One item = one print job. Server reprices each job ONCE from its dimensions.
@@ -21,6 +22,7 @@ import { GUEST_EMAIL_PLACEHOLDER } from "./order-constants";
 // compares its own recomputed normalized breakdown and rejects mismatches.
 export type CheckoutLineInput = {
   source: "upload" | "builder";
+  built_sheet_id?: string;
   design_w?: number;
   design_h?: number;
   job_qty?: number;
@@ -61,6 +63,9 @@ function validateCheckoutInput(raw: unknown): CheckoutInput {
   const items: CheckoutLineInput[] = itemsRaw.slice(0, 50).map((it) => {
     const o = (it ?? {}) as Record<string, unknown>;
     const source = o.source === "builder" ? "builder" : "upload";
+    if (Object.prototype.hasOwnProperty.call(o, "built_sheet_id")) {
+      return { source: "builder" as const, ...validateWizardCheckout(o) };
+    }
     return {
       source,
       design_w: numOrUndef(o.design_w),
@@ -169,6 +174,8 @@ export const createCheckout = createServerFn({ method: "POST" })
       per_piece: number;
       upload_id: string | null;
       line_total: number;
+      built_sheet_id: string | null;
+      built_summary: string | null;
       sheets: { size_ft: number; count: number; unit_price: number; line_total: number }[];
     };
 
@@ -177,10 +184,17 @@ export const createCheckout = createServerFn({ method: "POST" })
     for (const [idx, item] of data.items.entries()) {
       let comp;
       let jobQty = 1;
+      let builtSummary: string | null = null;
       const isWholesaler =
         item.upload_id && !item.design_w && !item.design_h;
 
-      if (isWholesaler) {
+      if (item.built_sheet_id) {
+        const { loadBuiltSheetRows, resolveBuiltSheet } = await import("./builder.server");
+        const built = await resolveBuiltSheet(await loadBuiltSheetRows(item.built_sheet_id), pricing);
+        jobQty = built.piece_count;
+        builtSummary = `Built sheet · ${built.design_count} designs · ${built.piece_count} pieces`;
+        comp = { per_row: 0, rows: 0, length_in: built.total_length_in, breakdown: built.breakdown, over_width: false };
+      } else if (isWholesaler) {
         comp = computeWholesalerSheet({
           length_in: await resolveSheetLengthIn(item.upload_id!),
         });
@@ -217,7 +231,9 @@ export const createCheckout = createServerFn({ method: "POST" })
       }
 
       jobs.push({
-        source: item.source,
+        source: item.built_sheet_id ? "builder" : item.source,
+        built_sheet_id: item.built_sheet_id ?? null,
+        built_summary: builtSummary,
         job_qty: jobQty,
         design_w: item.design_w ?? null,
         design_h: item.design_h ?? null,
@@ -284,10 +300,11 @@ export const createCheckout = createServerFn({ method: "POST" })
         quantity: s.count,
         unit_price: s.unit_price,
         line_total: s.line_total,
-        notes:
+        builder_project_ref: j.built_sheet_id,
+        notes: j.built_summary ?? (
           j.design_w && j.design_h
             ? `${j.job_qty} pieces · ${j.design_w}×${j.design_h}" · ~$${j.per_piece.toFixed(2)}/pc${j.upload_id ? ` · upload:${j.upload_id}` : ""}`
-            : `${j.length_in.toFixed(0)}" wholesaler sheet${j.upload_id ? ` · upload:${j.upload_id}` : ""}`,
+            : `${j.length_in.toFixed(0)}" wholesaler sheet${j.upload_id ? ` · upload:${j.upload_id}` : ""}`),
       })),
     );
 
