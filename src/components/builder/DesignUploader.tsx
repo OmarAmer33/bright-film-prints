@@ -21,7 +21,7 @@ export function DesignUploader({ designs, onChange }: { designs: Design[]; onCha
         const res = await fetch("/api/uploads/upload", { method: "POST", body });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Upload failed.");
-        if (!((json.width_px > 0 && json.height_px > 0) || (json.width_in > 0 && json.height_in > 0))) throw new Error(`We couldn't read the size of ${file.name}. Please re-upload it.`);
+        if (!((json.width_px > 0 && json.height_px > 0) || (json.width_in > 0 && json.height_in > 0))) throw new Error(json.mime === "application/pdf" ? `We couldn't read the page size of ${file.name}. Export it again as a standard, unprotected PDF, or upload a PNG or JPG instead.` : `We couldn't read the size of ${file.name}. Save it again as a PNG or JPG and upload that copy.`);
         const ratio = json.width_px && json.height_px ? json.width_px / json.height_px : json.width_in / json.height_in;
         const width = json.width_px ? Math.max(0.001, Math.min(json.width_px / 300, 21.875)) : Number(json.width_in);
         added.push({ ...json, width_in: json.width_in ?? null, height_in: json.height_in ?? null, name: file.name, rows: [{ qty: "1", width_in: String(Number(width.toFixed(3))), height_in: String(Number((json.mime === "application/pdf" ? Number(json.height_in) : width / ratio).toFixed(3))), locked: true }] });

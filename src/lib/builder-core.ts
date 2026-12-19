@@ -40,7 +40,24 @@ export function composeBuiltSheet(input: BuiltRow[]) {
 
 // Display-only helpers; they never affect pricing or validation.
 export function dpiTone(dpi: number): "good" | "warning" | "poor" { return dpi >= 300 ? "good" : dpi >= 150 ? "warning" : "poor"; }
-export function ratioDistorted(width: number, height: number, nativeRatio: number) { return height > 0 && nativeRatio > 0 && Math.abs(width / height / nativeRatio - 1) > 0.02; }
+// The one tolerance shared by the stretch warning and the DPI badge.
+export const RATIO_TOLERANCE = 0.02;
+export function ratioDistorted(width: number, height: number, nativeRatio: number) { return height > 0 && nativeRatio > 0 && Math.abs(width / height / nativeRatio - 1) > RATIO_TOLERANCE; }
+// DPI the badge reports. Within the tolerance the print is not stretched, so the
+// horizontal figure stands alone (a rounded display height must never drop a tier).
+// Outside it, the weaker of the two axes is the honest number.
+export function effectiveDpi(width_px: number, height_px: number | null | undefined, width_in: number, height_in: number): number {
+  const horizontal = width_px / width_in;
+  if (!height_px || !(height_px > 0) || !(height_in > 0)) return horizontal;
+  return ratioDistorted(width_in, height_in, width_px / height_px) ? Math.min(horizontal, height_px / height_in) : horizontal;
+}
+// For a surface that offers "Rotate 90°" (/upload single design): a size that matches the
+// artwork turned on its side is a rotation, not a stretch, so measure it turned. The builder
+// has no rotation and must keep calling effectiveDpi directly.
+export function effectiveDpiAllowingRotation(width_px: number, height_px: number | null | undefined, width_in: number, height_in: number): number {
+  const turned = !!height_px && height_px > 0 && ratioDistorted(width_in, height_in, width_px / height_px) && !ratioDistorted(width_in, height_in, height_px / width_px);
+  return turned ? effectiveDpi(height_px, width_px, width_in, height_in) : effectiveDpi(width_px, height_px, width_in, height_in);
+}
 
 export function validateWizardCheckout(raw: Record<string, unknown>): { built_sheet_id: string; claimed_breakdown: { size_ft: number; count: number }[] } {
   const id = raw.built_sheet_id;

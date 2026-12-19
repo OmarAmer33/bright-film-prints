@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/brand/SiteFooter";
 import { useCart } from "@/lib/cart-store";
 import { createCheckout, type CheckoutInput } from "@/lib/checkout.functions";
 import { describeBreakdown } from "@/lib/pricing-core";
+import { countLabel } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/cart")({
@@ -122,7 +123,7 @@ function CartPage() {
                     {i.label ?? (i.source === "upload" ? "Uploaded art" : "Built sheet")}
                   </div>
                   <div className="mt-1 text-xs text-stone">
-                    {i.kind === "built" && <span>{i.design_count} designs · {i.piece_count} pieces · </span>}
+                    {i.kind === "built" && <span>{countLabel(i.design_count ?? 0, "design")} · {countLabel(i.piece_count ?? 0, "piece")} · </span>}
                     {describeBreakdown(i.breakdown)} sheet{totalSheets(i.breakdown) === 1 ? "" : "s"}
                     {i.per_piece ? ` · ~$${i.per_piece.toFixed(2)} / piece` : ""}
                   </div>

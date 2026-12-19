@@ -1,5 +1,5 @@
 import { DpiBadge } from "@/components/upload/DpiBadge";
-import { ratioDistorted } from "@/lib/builder-core";
+import { effectiveDpi, ratioDistorted } from "@/lib/builder-core";
 import { designRatio, type Design } from "./DesignUploader";
 
 export function SizeRows({ designs, onChange }: { designs: Design[]; onChange: (d: Design[]) => void }) {
@@ -29,7 +29,7 @@ export function SizeRows({ designs, onChange }: { designs: Design[]; onChange: (
           {d.rows.length > 1 && <button className="text-xs text-stone underline" onClick={() => onChange(designs.map(x => x.id === d.id ? { ...x, rows: x.rows.filter((_, n) => n !== i) } : x))}>Remove size</button>}
         </div>
         {!r.locked && ratioDistorted(Number(r.width_in), Number(r.height_in), designRatio(d)) && <p className="mt-3 text-xs text-ember">This size changes the artwork's proportions by more than 2%. It will look stretched.</p>}
-        {d.mime !== "application/pdf" && d.width_px !== null && Number(r.width_in) > 0 && <DpiBadge dpi={d.width_px / Number(r.width_in)} showSharpen={false} />}
+        {d.mime !== "application/pdf" && d.width_px !== null && Number(r.width_in) > 0 && <DpiBadge dpi={effectiveDpi(d.width_px, d.height_px, Number(r.width_in), Number(r.height_in))} showSharpen={false} />}
       </div>)}
       <button disabled={designs.reduce((s, x) => s + x.rows.length, 0) >= 50} className="mt-4 rounded-pill border border-line px-4 py-2 text-xs font-bold text-ink disabled:opacity-40" onClick={() => onChange(designs.map(x => x.id === d.id ? { ...x, rows: [...x.rows, { ...(x.rows[0]!), qty: "1" }] } : x))}>Add another size</button>
     </section>)}</div>

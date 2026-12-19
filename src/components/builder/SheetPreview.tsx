@@ -29,7 +29,7 @@ export function SheetPreview({ quote, designs }: { quote: BuiltQuote; designs: D
         {cells.map((c, i) => <g key={i}><rect x={c.x} y={c.y} width={c.w} height={c.h} fill="var(--color-paper)" stroke="currentColor" strokeWidth="0.04" />{c.url ? <image href={c.url} x={c.x} y={c.y} width={c.w} height={c.h} preserveAspectRatio="none" /> : <text x={c.x + c.w / 2} y={c.y + c.h / 2} fontSize={Math.min(c.w / 4, 0.8)} textAnchor="middle">PDF</text>}<title>{c.label}</title></g>)}
       </svg>
     </div>
-    <div className="mt-3 flex items-center justify-between gap-2 text-xs text-stone"><button className="underline disabled:opacity-30" disabled={current === 0} onClick={() => setSection(current - 1)}>Previous section</button><span>Section {current + 1} of {sections}</span><button className="underline disabled:opacity-30" disabled={current + 1 === sections} onClick={() => setSection(current + 1)}>Next section</button></div>
+    <div className="mt-3 flex items-center justify-between gap-2 text-xs text-stone"><button className="underline disabled:opacity-30" disabled={current === 0} onClick={() => setSection(current - 1)}>Previous 10 ft</button><span>Showing {start / 12}–{(start + length) / 12} ft of {paid / 12} ft of film</span><button className="underline disabled:opacity-30" disabled={current + 1 === sections} onClick={() => setSection(current + 1)}>Next 10 ft</button></div>
     {cells.length >= 1000 && <p className="mt-2 text-xs text-stone">Dense preview: some repeated pieces are hidden. All pieces are included in the calculation.</p>}
     <p className="mt-2 text-xs text-stone">Shaded film is unused paid space.</p>
   </section>;

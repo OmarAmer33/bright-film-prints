@@ -81,21 +81,36 @@ function readJpeg(b: Uint8Array): Dims {
  * Read a PDF's first page size in true physical inches (MediaBox is in 1/72" points).
  * Honors /Rotate (90/270 swap) and /UserUnit (PDF 1.6+, required for sheets over
  * 200" — the spec caps MediaBox units at 14400). Multi-page PDFs: page 1 only.
- * Never throws; returns null on any parse failure (encrypted, corrupt, missing MediaBox).
+ * Never throws; returns null on any parse failure (encrypted, corrupt, missing MediaBox),
+ * and logs the reason so a null is never unexplained.
+ *
+ * DO NOT change the import below back to the bare "pdf-lib" specifier. The bare
+ * specifier resolves to pdf-lib's es/ build, whose tslib import breaks in the
+ * production bundle ("Cannot destructure property '__extends' of
+ * '__toESM(...).default'"), so every PDF fails once published while the preview
+ * (Node) keeps working. The cjs/ entry avoids it. After any pdf-lib or tslib
+ * version change, re-run a production build under workerd and upload a PDF
+ * before publishing; nothing else guards against this regressing.
  */
 export async function readPdfDims(
   bytes: Uint8Array,
 ): Promise<{ width_in: number; height_in: number } | null> {
   try {
-    const { PDFDocument, PDFName, PDFNumber } = await import("pdf-lib");
+    const { PDFDocument, PDFName, PDFNumber } = await import("pdf-lib/cjs/index.js");
     const doc = await PDFDocument.load(bytes, {
       ignoreEncryption: false,
       updateMetadata: false,
     });
     const page = doc.getPage(0);
-    if (!page) return null;
+    if (!page) {
+      console.warn("[upload] readPdfDims: PDF has no first page");
+      return null;
+    }
     const { width, height } = page.getMediaBox();
-    if (!width || !height) return null;
+    if (!width || !height) {
+      console.warn("[upload] readPdfDims: first page has an empty MediaBox");
+      return null;
+    }
     const rawUnit = page.node.get(PDFName.of("UserUnit"));
     let userUnit =
       rawUnit instanceof PDFNumber ? rawUnit.asNumber() : 1;
@@ -107,7 +122,8 @@ export async function readPdfDims(
       [widthIn, heightIn] = [heightIn, widthIn];
     }
     return { width_in: widthIn, height_in: heightIn };
-  } catch {
+  } catch (err) {
+    console.error("[upload] readPdfDims failed", err);
     return null;
   }
 }

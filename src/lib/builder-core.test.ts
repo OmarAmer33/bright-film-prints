@@ -1,6 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { composeBuiltSheet, validateBuiltRows, dpiTone, ratioDistorted, validateWizardCheckout } from "./builder-core";
+import { composeBuiltSheet, validateBuiltRows, dpiTone, ratioDistorted, validateWizardCheckout, effectiveDpi, effectiveDpiAllowingRotation, RATIO_TOLERANCE } from "./builder-core";
+import { countLabel } from "./utils";
 import { computeSheet, priceBreakdown, breakdownsEqual } from "./pricing-core";
 const id = "11111111-1111-4111-8111-111111111111";
 const row = { upload_id: id, qty: 1, width_in: 4, height_in: 20 };
@@ -29,7 +30,27 @@ describe("built sheet", () => {
     assert.deepEqual(validateBuiltRows([{ ...row, price: 0, length_in: 1, breakdown: [] }]), [row]);
   });
   test("DPI thresholds", () => { assert.equal(dpiTone(300), "good"); assert.equal(dpiTone(299), "warning"); assert.equal(dpiTone(150), "warning"); assert.equal(dpiTone(149), "poor"); });
-  test("ratio warning beyond 2 percent only", () => { assert.equal(ratioDistorted(4.04, 4, 1), false); assert.equal(ratioDistorted(4.12, 4, 1), true); });
+  test("ratio warning beyond 2 percent only", () => { assert.equal(RATIO_TOLERANCE, 0.02); assert.equal(ratioDistorted(4.04, 4, 1), false); assert.equal(ratioDistorted(4.12, 4, 1), true); });
+  test("badge DPI: aspect-locked size with a rounded height never drops a tier", () => {
+    assert.equal(effectiveDpi(900, 600, 2.5, 1.667), 360); assert.equal(dpiTone(effectiveDpi(900, 600, 2.5, 1.667)), "good");
+    assert.equal(effectiveDpi(900, 600, 3, 2), 300); assert.equal(dpiTone(effectiveDpi(900, 600, 3, 2)), "good");
+  });
+  test("badge DPI: stretched size reports the weaker axis", () => {
+    assert.equal(effectiveDpi(900, 600, 3, 400), 1.5); assert.equal(dpiTone(effectiveDpi(900, 600, 3, 400)), "poor");
+  });
+  test("badge DPI: just inside the tolerance uses horizontal, just outside uses the minimum", () => {
+    assert.equal(ratioDistorted(3, 2.03, 1.5), false); assert.equal(effectiveDpi(900, 600, 3, 2.03), 300);
+    assert.equal(ratioDistorted(3, 2.05, 1.5), true); assert.equal(effectiveDpi(900, 600, 3, 2.05), 600 / 2.05);
+  });
+  test("badge DPI: unknown pixel height falls back to horizontal", () => { assert.equal(effectiveDpi(900, null, 3, 400), 300); });
+  test("badge DPI on /upload: a size matching the art turned 90° is measured turned, a real stretch is not", () => {
+    assert.equal(effectiveDpiAllowingRotation(6000, 1500, 6, 24), 250);
+    assert.equal(effectiveDpiAllowingRotation(900, 600, 2, 3), 300);
+    assert.equal(effectiveDpiAllowingRotation(900, 600, 3, 2), 300);
+    assert.equal(effectiveDpiAllowingRotation(900, 600, 3, 6), 100);
+    assert.equal(effectiveDpi(900, 600, 2, 3), 200);
+  });
+  test("count labels", () => { assert.equal(countLabel(1, "design"), "1 design"); assert.equal(countLabel(2, "design"), "2 designs"); assert.equal(countLabel(1, "piece"), "1 piece"); assert.equal(countLabel(35, "piece"), "35 pieces"); assert.equal(countLabel(0, "piece"), "0 pieces"); });
 });
 
 describe("wizard checkout guard", () => {

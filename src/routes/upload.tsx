@@ -21,6 +21,7 @@ import {
 } from "@/lib/pricing-core";
 import { getPricing, getQuote, type PricingPayload } from "@/lib/pricing.functions";
 import { useCart } from "@/lib/cart-store";
+import { effectiveDpiAllowingRotation as computeEffectiveDpi } from "@/lib/builder-core";
 
 export const Route = createFileRoute("/upload")({
   validateSearch: (search: Record<string, unknown>): { mode?: "wholesaler" } => ({
@@ -206,7 +207,9 @@ function DiyFlow({
   const perPiece = qty > 0 ? subtotal / qty : 0;
 
   const effectiveDpi =
-    upload?.width_px && widthIn > 0 ? Math.round(upload.width_px / widthIn) : null;
+    upload?.width_px && widthIn > 0
+      ? Math.round(computeEffectiveDpi(upload.width_px, upload.height_px, widthIn, heightIn))
+      : null;
 
   async function addToCart() {
     if (!upload) return;
@@ -229,7 +232,7 @@ function DiyFlow({
         per_piece: quote.per_piece,
         upload_id: upload.id,
         preview_url: upload.signed_url ?? undefined,
-        label: `${qty} × ${widthIn}″×${heightIn}″ prints`,
+        label: `${qty} × ${widthIn}″×${heightIn}″ ${qty === 1 ? "print" : "prints"}`,
         breakdown: quote.lines.map((l) => ({
           size_ft: l.size_ft,
           count: l.count,
