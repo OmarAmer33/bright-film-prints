@@ -312,7 +312,7 @@
  * its loop restarts. Fixed timing, no measured coordinates, and nothing shared
  * with the sheet. The numbers are tuned so the caption's edge sits where the
  * sheet's edge is at 390 (978ms, starting 15ms before the sheet's sweep) and
- * from 1280 up (1025ms, starting 37ms before); in between it is an
+ * from 1280 up (878ms, starting 34ms after it); in between it is an
  * approximation. If the sheet's size or position in the panel changes, these
  * need re-measuring. */
 @keyframes bt-sheet-caption-wipe {
@@ -322,7 +322,7 @@
 
 @keyframes bt-sheet-caption-wipe-wide {
   0% { mask-position: 100% 0; }
-  17.083333%, 100% { mask-position: 0% 0; }
+  14.63%, 100% { mask-position: 0% 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -345,7 +345,7 @@
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   .bt-sheet-running .bt-sheet-caption {
     animation-name: bt-sheet-caption-wipe-wide;
-    animation-delay: -0.637s;
+    animation-delay: -0.566s;
   }
 }
 

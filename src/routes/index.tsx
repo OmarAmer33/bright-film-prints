@@ -79,11 +79,15 @@ function Hero() {
       {/* Sunburst corona (faint, decorative) — replaces the plain gradient orbs,
           echoing the logo's spiky sun. Top-right keeps the gentle float; the
           bottom-left is static, rotated so the ray phase differs. */}
-      <Sunburst float className="-top-40 right-[-10%] h-[560px] w-[560px] opacity-[0.16] blur-[1px]" />
+      <Sunburst float className="-top-40 right-[-10%] h-[560px] w-[560px] opacity-[0.16] blur-[1px] lg:top-[-70px] lg:right-auto lg:left-[calc(50%-625px)]" />
       <Sunburst rotate={18} className="-bottom-32 left-[-10%] h-[400px] w-[400px] opacity-[0.10] blur-[2px]" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 md:grid-cols-[1.05fr_0.95fr] md:gap-12 md:pb-28 md:pt-28">
-        <div>
+      {/* Three items in mobile reading order: text, price strip, illustration.
+          Below lg the strip sits under the text. From lg it sits under the
+          illustration, and the two middle rows keep that pair together so
+          items-center centres them as one stack beside the text. */}
+      <div className="relative mx-auto grid max-w-6xl items-center gap-x-10 gap-y-0 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 md:grid-cols-[1.05fr_0.95fr] md:gap-x-12 md:pb-28 md:pt-28 lg:grid-rows-[1fr_auto_auto_1fr]">
+        <div className="md:col-start-1 md:row-start-1 lg:row-span-4">
           <p className="font-mono text-xs uppercase tracking-[0.22em] text-ember">
             DTF Gang Sheets
           </p>
@@ -113,14 +117,14 @@ function Hero() {
               Upload it and we'll size the sheet →
             </Link>
           </p>
+        </div>
 
-          <div className="mt-8">
-            <PriceTicker size="3 ft" price="$19.99" perSqFt="$3.63 / sq ft" />
-          </div>
+        <div className="mt-8 md:col-start-1 md:row-start-2 lg:col-start-2 lg:row-start-3">
+          <PriceTicker size="3 ft" price="$19.99" perSqFt="$3.63 / sq ft" />
         </div>
 
         {/* Media slot — aspect ratio reserves the box so the illustration causes no layout shift. */}
-        <div className="bt-media-slot relative order-last mx-auto aspect-[4/3] w-full max-h-[280px] overflow-hidden rounded-card border border-line bg-dawn shadow-warm md:order-none md:max-h-none md:aspect-[16/10]">
+        <div className="bt-media-slot relative mx-auto mt-10 aspect-[4/3] w-full max-h-[280px] overflow-hidden rounded-card border border-line bg-dawn shadow-warm md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:max-h-none md:aspect-[16/10] lg:row-span-1 lg:row-start-2 lg:aspect-[5/4]">
           <GangSheetIllustration />
         </div>
       </div>
