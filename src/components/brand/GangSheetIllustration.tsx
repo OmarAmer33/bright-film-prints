@@ -1,33 +1,65 @@
-import { useId } from "react";
+import { useId, useState, type CSSProperties } from "react";
+import { SHEET_WIDTH_IN } from "@/lib/pricing-core";
+import { SHEET_LAYOUTS, type SheetCell } from "./gang-sheet-layouts";
 
 /**
- * Homepage product illustration: several abstract designs nested on one
- * 22-inch-wide film sheet, with a warm hatched tail for extra designs.
- * Static on purpose — animating rows in would imply live nesting, and the
- * builder only calculates on a click. Colours come from brand tokens only.
- * Shapes are deliberately plain geometry: no logos, marks or characters.
+ * Homepage product illustration: 22-inch film lying lengthways, each design
+ * repeated in its own band, and a warm hatched strip of paid film at the end.
+ *
+ * - Geometry and the "Room for N more" count both come from composeBuiltSheet
+ *   (see gang-sheet-layouts.ts). Never type a count in here.
+ * - It cycles through the layouts with CSS opacity fades (bt-sheet-cycle in
+ *   styles.css), one out to the bare sheet, then the next in. Whole layouts
+ *   fade as one piece: no sliding or one-at-a-time
+ *   entrances, because the builder only calculates on a click.
+ * - Reduced motion, and the stop button, both show the first layout complete.
+ * - One image for assistive technology: no live region, description is generic.
+ * - Colours are brand tokens only; shapes are plain geometry, no logos or marks.
  */
+const S = 5; // drawing units per inch
+const X0 = 46;
+const Y0 = 6;
+const INSET = 0.3; // inches trimmed off each side of a cell so neighbours stay distinct
+const SHEET_H = SHEET_WIDTH_IN * S;
+const SHEET_W = (SHEET_LAYOUTS[0]?.paid_in ?? 36) * S;
+const VIEW_W = X0 + SHEET_W + 4;
+const VIEW_H = Y0 + SHEET_H + 22;
+
+function Shape({ cell }: { cell: SheetCell }) {
+  const x = X0 + (cell.along_in + INSET) * S;
+  const y = Y0 + (cell.across_in + INSET) * S;
+  const w = (cell.length_in - 2 * INSET) * S;
+  const h = (cell.width_in - 2 * INSET) * S;
+  if (cell.shape === "circle") return <ellipse cx={x + w / 2} cy={y + h / 2} rx={w / 2} ry={h / 2} className={cell.fill} />;
+  if (cell.shape === "diamond")
+    return <polygon points={`${x + w / 2},${y} ${x + w},${y + h / 2} ${x + w / 2},${y + h} ${x},${y + h / 2}`} className={cell.fill} />;
+  const r = Math.min(w, h) * (cell.shape === "pill" ? 0.5 : 0.2);
+  return <rect x={x} y={y} width={w} height={h} rx={r} className={cell.fill} />;
+}
+
 export function GangSheetIllustration() {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const titleId = `gsi-title-${uid}`;
   const descId = `gsi-desc-${uid}`;
   const hatchId = `gsi-hatch-${uid}`;
+  const [playing, setPlaying] = useState(true);
 
   return (
     <div className="absolute inset-0 flex flex-col items-center gap-2 p-3 sm:gap-3 sm:p-4">
       <div className="min-h-0 w-full flex-1">
         <svg
-          viewBox="0 0 156 200"
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           role="img"
           aria-labelledby={titleId}
           aria-describedby={descId}
-          className="h-full w-full"
+          className={`h-full w-full ${playing ? "bt-sheet-cycle" : ""}`}
         >
           <title id={titleId}>Several designs on a gang sheet</title>
           <desc id={descId}>
-            Illustration of film 22 inches wide, holding several abstract designs. The warm shaded tail
-            has room for 6 more of the small rectangular designs at no extra cost. The layout is
-            illustrative and not to scale; spare capacity depends on your order.
+            Illustration of film 22 inches wide, lying lengthways. Each abstract design is repeated in its own band
+            along the film. A warm shaded strip of paid-for film is left at the end, labelled with how many more of
+            the most-repeated design would fit at no extra cost. The example changes to show different mixes of
+            designs. The layout is illustrative and not to scale; spare capacity depends on your order.
           </desc>
           <defs>
             <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -35,62 +67,84 @@ export function GangSheetIllustration() {
             </pattern>
           </defs>
 
-          {/* Width dimension rule */}
+          {/* The drawing itself is hidden from assistive technology: the title and
+              description above speak for it, so the changing labels are never read out. */}
+          <g aria-hidden="true">
+          {/* Width dimension rule on the short edge; label kept horizontal. */}
           <g className="stroke-ink" strokeWidth="1" fill="none">
-            <line x1="8" y1="12" x2="45" y2="12" />
-            <line x1="111" y1="12" x2="148" y2="12" />
-            <line x1="8" y1="7" x2="8" y2="17" />
-            <line x1="148" y1="7" x2="148" y2="17" />
+            <line x1={X0 - 8} y1={Y0} x2={X0 - 8} y2={Y0 + SHEET_H} />
+            <line x1={X0 - 12} y1={Y0} x2={X0 - 4} y2={Y0} />
+            <line x1={X0 - 12} y1={Y0 + SHEET_H} x2={X0 - 4} y2={Y0 + SHEET_H} />
           </g>
-          <text x="78" y="16" textAnchor="middle" className="fill-ink font-sans" fontSize="12" fontWeight="600">
-            22 inches
+          <text textAnchor="end" className="fill-ink font-sans" fontSize="9" fontWeight="600">
+            <tspan x={X0 - 15} y={Y0 + SHEET_H / 2 - 2}>22</tspan>
+            <tspan x={X0 - 15} dy="10.5">inches</tspan>
           </text>
 
           {/* Film sheet */}
           <rect
-            x="8"
-            y="24"
-            width="140"
-            height="172"
+            x={X0}
+            y={Y0}
+            width={SHEET_W}
+            height={SHEET_H}
             rx="2"
             className="fill-paper stroke-line"
             strokeWidth="1"
             style={{ filter: "drop-shadow(0 6px 10px color-mix(in oklab, var(--ember) 16%, transparent))" }}
           />
 
-          {/* Row 1 */}
-          <circle cx="33" cy="49" r="17" className="fill-ember" />
-          <rect x="56" y="32" width="58" height="15" rx="4" className="fill-gold" />
-          <rect x="56" y="51" width="58" height="15" rx="4" className="fill-gold" />
-          {/* Row 2 */}
-          <rect x="16" y="72" width="86" height="28" rx="7" className="fill-sun" />
-          <circle cx="121" cy="86" r="13" className="fill-ink" />
-          {/* Row 3 */}
-          <rect x="16" y="106" width="12" height="20" rx="3" className="fill-ember" />
-          <rect x="32" y="106" width="12" height="20" rx="3" className="fill-ember" />
-          <rect x="50" y="106" width="90" height="20" rx="6" className="fill-gold" />
-          {/* Row 4 */}
-          <rect x="16" y="132" width="30" height="14" rx="4" className="fill-ink" />
-          <circle cx="60" cy="139" r="7" className="fill-sun" />
-          <circle cx="78" cy="139" r="7" className="fill-sun" />
-
-          {/* Extra-capacity caption, derived from the row 4 ink block (30 × 14):
-              the existing 8-unit side margins leave 124 units, so three blocks
-              plus two 6-unit gaps fit (102), while four need 138. Two rows plus
-              one gap take 34 of the tail's 42.5 units; three rows need 54.
-              Keep this label synced with the reference shape and tail geometry. */}
-          <rect x="8.5" y="153" width="139" height="42.5" className="fill-gold/10" />
-          <rect x="8.5" y="153" width="139" height="42.5" fill={`url(#${hatchId})`} />
-          <line x1="8" y1="153" x2="148" y2="153" className="stroke-ink" strokeWidth="1" strokeDasharray="4 3" />
-          <text x="78" y="171" textAnchor="middle" className="fill-ink font-sans" fontSize="12.5" fontWeight="600">
-            <tspan x="78">Room for 6 more</tspan>
-            <tspan x="78" dy="16">at no extra cost</tspan>
-          </text>
+          {SHEET_LAYOUTS.map((layout, i) => {
+            const tailX = X0 + layout.used_in * S;
+            const tailW = SHEET_W - layout.used_in * S - 0.5;
+            const leaderX = tailX + tailW / 2;
+            return (
+              <g
+                key={i}
+                className="bt-sheet-layer"
+                data-first={i === 0 ? "true" : undefined}
+                style={{ "--bt-sheet-index": i } as CSSProperties}
+              >
+                {layout.cells.map((cell, n) => (
+                  <Shape key={n} cell={cell} />
+                ))}
+                <rect x={tailX} y={Y0 + 0.5} width={tailW} height={SHEET_H - 1} className="fill-gold/10" />
+                <rect x={tailX} y={Y0 + 0.5} width={tailW} height={SHEET_H - 1} fill={`url(#${hatchId})`} />
+                <line x1={tailX} y1={Y0} x2={tailX} y2={Y0 + SHEET_H} className="stroke-ink" strokeWidth="1" strokeDasharray="4 3" />
+                {layout.extra_pieces > 0 && (
+                  <>
+                    <line x1={leaderX} y1={Y0 + SHEET_H - 7} x2={leaderX} y2={Y0 + SHEET_H + 8} className="stroke-ink" strokeWidth="1" />
+                    <circle cx={leaderX} cy={Y0 + SHEET_H - 7} r="1.8" className="fill-ink" />
+                    <text x={X0 + SHEET_W} y={Y0 + SHEET_H + 17} textAnchor="end" className="fill-ink font-sans" fontSize="9.5" fontWeight="600">
+                      Room for {layout.extra_pieces} more at no extra cost
+                    </text>
+                  </>
+                )}
+              </g>
+            );
+          })}
+          </g>
         </svg>
       </div>
       <p className="shrink-0 text-center font-display text-xs font-extrabold leading-snug text-ink sm:text-sm">
         Several designs. One sheet.
       </p>
+      <button
+        type="button"
+        onClick={() => setPlaying((p) => !p)}
+        aria-label={playing ? "Pause illustration" : "Play illustration"}
+        className="absolute bottom-2 left-2 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-paper/80 text-ink/70 hover:text-ink motion-reduce:hidden"
+      >
+        <svg viewBox="0 0 12 12" aria-hidden="true" className="h-3 w-3 fill-current">
+          {playing ? (
+            <>
+              <rect x="2.5" y="2" width="2.5" height="8" rx="0.5" />
+              <rect x="7" y="2" width="2.5" height="8" rx="0.5" />
+            </>
+          ) : (
+            <path d="M3.5 2v8l6.5-4z" />
+          )}
+        </svg>
+      </button>
     </div>
   );
 }
