@@ -2,7 +2,7 @@ import { useId } from "react";
 
 /**
  * Homepage product illustration: several abstract designs nested on one
- * 22-inch-wide film sheet, with a hatched tail of unused paid film.
+ * 22-inch-wide film sheet, with a warm hatched tail for extra designs.
  * Static on purpose — animating rows in would imply live nesting, and the
  * builder only calculates on a click. Colours come from brand tokens only.
  * Shapes are deliberately plain geometry: no logos, marks or characters.
@@ -25,13 +25,13 @@ export function GangSheetIllustration() {
         >
           <title id={titleId}>Several designs on a gang sheet</title>
           <desc id={descId}>
-            Illustration of 22-inch-wide film holding several abstract designs, with a shaded area of
-            unused paid film below them. The layout is illustrative and not to scale; spare capacity
-            depends on your order.
+            Illustration of film 22 inches wide, holding several abstract designs. The warm shaded tail
+            has room for 6 more of the small rectangular designs at no extra cost. The layout is
+            illustrative and not to scale; spare capacity depends on your order.
           </desc>
           <defs>
             <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="6" className="stroke-stone" strokeOpacity="0.35" strokeWidth="1.5" />
+              <line x1="0" y1="0" x2="0" y2="6" className="stroke-gold" strokeOpacity="0.55" strokeWidth="1.5" />
             </pattern>
           </defs>
 
@@ -74,19 +74,22 @@ export function GangSheetIllustration() {
           <circle cx="60" cy="139" r="7" className="fill-sun" />
           <circle cx="78" cy="139" r="7" className="fill-sun" />
 
-          {/* Unused paid film tail */}
-          <rect x="8.5" y="153" width="139" height="42.5" className="fill-dawn" />
+          {/* Extra-capacity caption, derived from the row 4 ink block (30 × 14):
+              the existing 8-unit side margins leave 124 units, so three blocks
+              plus two 6-unit gaps fit (102), while four need 138. Two rows plus
+              one gap take 34 of the tail's 42.5 units; three rows need 54.
+              Keep this label synced with the reference shape and tail geometry. */}
+          <rect x="8.5" y="153" width="139" height="42.5" className="fill-gold/10" />
           <rect x="8.5" y="153" width="139" height="42.5" fill={`url(#${hatchId})`} />
           <line x1="8" y1="153" x2="148" y2="153" className="stroke-ink" strokeWidth="1" strokeDasharray="4 3" />
-          <text x="78" y="179" textAnchor="middle" className="fill-ink font-sans" fontSize="12.5" fontWeight="600">
-            Unused paid film
+          <text x="78" y="171" textAnchor="middle" className="fill-ink font-sans" fontSize="12.5" fontWeight="600">
+            <tspan x="78">Room for 6 more</tspan>
+            <tspan x="78" dy="16">at no extra cost</tspan>
           </text>
         </svg>
       </div>
-      <p className="shrink-0 text-center text-xs leading-snug text-ink/80 sm:text-sm">
-        <span className="font-display font-extrabold text-ink">Several designs. One sheet.</span>
-        <br />
-        We show you when more will fit at no extra cost.
+      <p className="shrink-0 text-center font-display text-xs font-extrabold leading-snug text-ink sm:text-sm">
+        Several designs. One sheet.
       </p>
     </div>
   );
