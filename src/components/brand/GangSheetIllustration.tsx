@@ -60,7 +60,7 @@ export function GangSheetIllustration() {
             designs. The layout is illustrative and not to scale; spare capacity depends on your order.
           </desc>
           <defs>
-            <linearGradient id={`${uid}-print-edge`} gradientUnits="userSpaceOnUse" x1={X0 + SHEET_W} y1="0" x2={X0 + SHEET_W + 12} y2="0">
+            <linearGradient id={`${uid}-print-edge`} gradientUnits="userSpaceOnUse" x1={X0 + SHEET_W} y1="0" x2={X0 + SHEET_W + 7} y2="0">
               <stop offset="0" style={{ stopColor: "var(--ink)" }} />
               <stop offset="1" style={{ stopColor: "var(--ink)" }} stopOpacity="0" />
             </linearGradient>
@@ -70,13 +70,13 @@ export function GangSheetIllustration() {
               return (
                 <g key={i}>
                   <mask id={`${uid}-print-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H} style={{ maskType: "alpha" }}>
-                    <rect className="bt-sheet-print" x={X0} y="0" width={SHEET_W + 12} height={VIEW_H} fill={`url(#${uid}-print-edge)`} style={{ "--bt-sheet-index": i, "--bt-print-travel": `${SHEET_W + 12}px` } as CSSProperties} />
+                    <rect className="bt-sheet-print" x={X0} y="0" width={SHEET_W + 7} height={VIEW_H} fill={`url(#${uid}-print-edge)`} style={{ "--bt-sheet-index": i, "--bt-print-travel": `${SHEET_W + 7}px` } as CSSProperties} />
                   </mask>
                   {/* Map the below-sheet label onto the tail's horizontal span.
                       It shares the exact same edge and clock, not a staged delay. */}
                   <mask id={`${uid}-label-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H} style={{ maskType: "alpha" }}>
                     <g transform={`translate(${X0 - tailX * stretch} 0) scale(${stretch} 1)`}>
-                      <rect className="bt-sheet-print" x={X0} y="0" width={SHEET_W + 12} height={VIEW_H} fill={`url(#${uid}-print-edge)`} style={{ "--bt-sheet-index": i, "--bt-print-travel": `${SHEET_W + 12}px` } as CSSProperties} />
+                      <rect className="bt-sheet-print" x={X0} y="0" width={SHEET_W + 7} height={VIEW_H} fill={`url(#${uid}-print-edge)`} style={{ "--bt-sheet-index": i, "--bt-print-travel": `${SHEET_W + 7}px` } as CSSProperties} />
                     </g>
                   </mask>
                 </g>
