@@ -296,7 +296,10 @@
 
 /* The larger caption only where the panel is wide enough for it: the single
  * column from 640px, and the two-column hero from 1024px. Between 768px and
- * 1023px the panel is narrower than the 24px caption, so the smaller size holds. */
+ * 1023px the panel is narrower than the 24px caption, so the smaller size holds.
+ * This big-small-big pattern is deliberate. Do NOT merge it into one breakpoint:
+ * at 768px the two-column hero squeezes the panel to about 319px and the 24px
+ * caption (about 321px) clips. */
 @media (min-width: 640px) and (max-width: 767.98px), (min-width: 1024px) {
   .bt-sheet-caption {
     height: 19.25px;
@@ -305,14 +308,21 @@
   }
 }
 
-/* A soft edge crosses the caption left to right in 1085ms, then the caption
- * holds until its loop restarts. Fixed timing, no measured coordinates: the
- * wipe starts 117ms before the sheet's sweep (delay -0.717s vs -0.6s) because
- * the centred caption begins left of the film. At 390 and from 1280 up this
- * puts the edge where the sheet's edge is; in between it is an approximation. */
+/* A soft edge crosses the caption left to right, then the caption holds until
+ * its loop restarts. Fixed timing, no measured coordinates, and nothing shared
+ * with the sheet. The numbers are tuned so the caption's edge sits where the
+ * sheet's edge is at 390 (978ms, starting 15ms before the sheet's sweep) and
+ * from 1280 up (1025ms, starting 37ms before); in between it is an
+ * approximation. If the sheet's size or position in the panel changes, these
+ * need re-measuring. */
 @keyframes bt-sheet-caption-wipe {
   0% { mask-position: 100% 0; }
-  18.083333%, 100% { mask-position: 0% 0; }
+  16.3%, 100% { mask-position: 0% 0; }
+}
+
+@keyframes bt-sheet-caption-wipe-wide {
+  0% { mask-position: 100% 0; }
+  17.083333%, 100% { mask-position: 0% 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -320,7 +330,7 @@
     mask-image: linear-gradient(to right, var(--ink) calc(50% - var(--bt-caption-edge) / 2), transparent calc(50% + var(--bt-caption-edge) / 2));
     mask-size: calc(200% + var(--bt-caption-edge)) 100%;
     mask-repeat: no-repeat;
-    animation: bt-sheet-caption-wipe 6s linear -0.717s infinite both;
+    animation: bt-sheet-caption-wipe 6s linear -0.615s infinite both;
   }
   .bt-sheet-cycle .bt-sheet-layer {
     animation: bt-sheet-cycle 18s linear infinite both;
@@ -329,6 +339,13 @@
   .bt-sheet-cycle .bt-sheet-print {
     animation: bt-sheet-print 18s linear infinite both;
     animation-delay: calc(var(--bt-sheet-index) * 6s - 0.6s);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .bt-sheet-running .bt-sheet-caption {
+    animation-name: bt-sheet-caption-wipe-wide;
+    animation-delay: -0.637s;
   }
 }
 
