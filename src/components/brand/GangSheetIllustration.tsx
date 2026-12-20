@@ -147,8 +147,8 @@ export function GangSheetIllustration() {
           </g>
         </svg>
       </div>
-      <p className="shrink-0 text-center font-display text-xs font-extrabold leading-snug text-ink sm:text-sm">
-        Several designs. One sheet.
+      <p className="bt-sheet-caption shrink-0 text-center font-display font-extrabold text-ink">
+        <span>Several designs.</span>{" "}<span>One sheet.</span>
       </p>
       <button
         type="button"
