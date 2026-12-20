@@ -266,7 +266,10 @@
 }
 
 /* The absolutely positioned panel already has a fixed size. Query its two
- * dimensions to map the SVG's centred, aspect-fitted coordinates onto text. */
+ * dimensions to map the SVG's centred, aspect-fitted coordinates onto text.
+ * cqw/cqh measure the panel's CONTENT box, so its padding is already excluded:
+ * subtract only the gap and the caption's reserved height (keep both in step
+ * with the gap-2/sm:gap-3 classes and the heights below). */
 .bt-media-slot > div {
   container-type: size;
 }
@@ -283,11 +286,16 @@
  * The caption and SVG masks inherit ONE travelling-edge clock. There are no
  * sentence timings: the edge reaches each glyph at its real panel position. */
 .bt-sheet-caption {
+  /* Glyphs are taller than the reserved line box and a mask crops to the box,
+   * so pad the box and cancel the padding with margins: layout is unchanged. */
+  box-sizing: content-box;
+  padding-block: 8px;
+  margin-block: -8px;
   height: 16.5px;
   line-height: 16.5px;
   font-size: 19px;
   white-space: nowrap;
-  --bt-svg-scale: min(calc((100cqw - 24px) / 230), calc((100cqh - 24px - 8px - 16.5px) / 138));
+  --bt-svg-scale: min(calc(100cqw / 230), calc((100cqh - 8px - 16.5px) / 138));
 }
 
 .bt-sheet-caption > span {
@@ -300,7 +308,7 @@
     height: 19.25px;
     line-height: 19.25px;
     font-size: 24px;
-    --bt-svg-scale: min(calc((100cqw - 32px) / 230), calc((100cqh - 32px - 12px - 19.25px) / 138));
+    --bt-svg-scale: min(calc(100cqw / 230), calc((100cqh - 12px - 19.25px) / 138));
   }
 }
 
@@ -316,7 +324,9 @@
       transparent calc(50% + (-69 + 187 * var(--bt-print-progress)) * var(--bt-svg-scale)));
   }
   .bt-sheet-cycle .bt-sheet-layer {
-    animation: bt-sheet-cycle 18s linear infinite both;
+    /* No backwards fill: the edge clock is shared, so a layout waiting for its
+     * first turn must stay hidden or it prints on top of the current one. */
+    animation: bt-sheet-cycle 18s linear infinite forwards;
     animation-delay: calc(var(--bt-sheet-index) * 6s - 0.6s);
   }
   .bt-sheet-cycle .bt-sheet-print {
