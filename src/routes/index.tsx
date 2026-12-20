@@ -6,6 +6,7 @@ import { GradientButton } from "@/components/brand/GradientButton";
 import { TrustRow } from "@/components/brand/TrustRow";
 import { Reveal } from "@/components/brand/Reveal";
 import { Sunburst } from "@/components/brand/Sunburst";
+import { GangSheetIllustration } from "@/components/brand/GangSheetIllustration";
 import { getPricing, type PricingPayload } from "@/lib/pricing.functions";
 
 const FALLBACK_TIERS = [
@@ -118,52 +119,12 @@ function Hero() {
           </div>
         </div>
 
-        {/* Media slot — aspect ratio reserves the box so swapping media causes no layout shift. */}
+        {/* Media slot — aspect ratio reserves the box so the illustration causes no layout shift. */}
         <div className="bt-media-slot relative order-last mx-auto aspect-[4/3] w-full max-h-[280px] overflow-hidden rounded-card border border-line bg-dawn shadow-warm md:order-none md:max-h-none md:aspect-[16/10]">
-          {/* CHAI-CONFIRM: HERO MEDIA SWAP POINT — replace <HeroPlaceholder /> with ONE of:
-                <img src={heroPhoto} alt="Bright Transfers pressing a DTF transfer" loading="lazy" decoding="async"
-                     className="absolute inset-0 h-full w-full object-cover" />
-              or
-                <video className="absolute inset-0 h-full w-full object-cover"
-                       poster={heroPoster} src={heroClip}
-                       muted loop playsInline autoPlay preload="none" />
-              Keep the wrapper's aspect-ratio classes — they reserve the box and prevent CLS.
-              Video is hidden under prefers-reduced-motion (see styles.css), so always supply a poster. */}
-          <HeroPlaceholder />
+          <GangSheetIllustration />
         </div>
       </div>
     </section>
-  );
-}
-
-/* CHAI-CONFIRM: BRANDED PLACEHOLDER — staged for real press-room photography/video.
-   Pure brand tokens + CSS, no stock or generated imagery. Delete when media lands. */
-function HeroPlaceholder() {
-  return (
-    <div aria-hidden className="absolute inset-0">
-      <div
-        className="absolute inset-0 opacity-25"
-        style={{ backgroundImage: "var(--gradient-sun)" }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(0deg, var(--ink) 0 1px, transparent 1px 34px), repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 34px)",
-        }}
-      />
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-ink/60">
-          Press room
-        </p>
-        <p className="font-display text-lg font-extrabold text-ink/80 sm:text-xl">
-          Real print-floor photography lands here.
-        </p>
-        <span className="inline-flex items-center rounded-pill border border-dashed border-stone/50 bg-paper/70 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wide text-stone">
-          confirm
-        </span>
-      </div>
-    </div>
   );
 }
 
