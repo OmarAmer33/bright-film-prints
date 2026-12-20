@@ -8,10 +8,8 @@ import { SHEET_LAYOUTS, type SheetCell } from "./gang-sheet-layouts";
  *
  * - Geometry and the "Room for N more" count both come from composeBuiltSheet
  *   (see gang-sheet-layouts.ts). Never type a count in here.
- * - It cycles through the layouts with CSS opacity fades (bt-sheet-cycle in
- *   styles.css), one out to the bare sheet, then the next in. Whole layouts
- *   fade as one piece: no sliding or one-at-a-time
- *   entrances, because the builder only calculates on a click.
+ * - A shared soft mask prints contents left to right; the exit still fades
+ *   to bare film. CSS alone drives both, without moving any artwork.
  * - Reduced motion, and the stop button, both show the first layout complete.
  * - One image for assistive technology: no live region, description is generic.
  * - Colours are brand tokens only; shapes are plain geometry, no logos or marks.
@@ -62,6 +60,28 @@ export function GangSheetIllustration() {
             designs. The layout is illustrative and not to scale; spare capacity depends on your order.
           </desc>
           <defs>
+            <linearGradient id={`${uid}-print-edge`} gradientUnits="userSpaceOnUse" x1={X0 + SHEET_W} y1="0" x2={X0 + SHEET_W + 12} y2="0">
+              <stop offset="0" style={{ stopColor: "var(--ink)" }} />
+              <stop offset="1" style={{ stopColor: "var(--ink)" }} stopOpacity="0" />
+            </linearGradient>
+            {SHEET_LAYOUTS.map((layout, i) => {
+              const tailX = X0 + layout.used_in * S;
+              const stretch = SHEET_W / (SHEET_W - layout.used_in * S);
+              return (
+                <g key={i}>
+                  <mask id={`${uid}-print-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H} style={{ maskType: "alpha" }}>
+                    <rect className="bt-sheet-print" x={X0} y="0" width={SHEET_W + 12} height={VIEW_H} fill={`url(#${uid}-print-edge)`} style={{ "--bt-sheet-index": i, "--bt-print-travel": `${SHEET_W + 12}px` } as CSSProperties} />
+                  </mask>
+                  {/* Map the below-sheet label onto the tail's horizontal span.
+                      It shares the exact same edge and clock, not a staged delay. */}
+                  <mask id={`${uid}-label-${i}`} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW_W} height={VIEW_H} style={{ maskType: "alpha" }}>
+                    <g transform={`translate(${X0 - tailX * stretch} 0) scale(${stretch} 1)`}>
+                      <rect className="bt-sheet-print" x={X0} y="0" width={SHEET_W + 12} height={VIEW_H} fill={`url(#${uid}-print-edge)`} style={{ "--bt-sheet-index": i, "--bt-print-travel": `${SHEET_W + 12}px` } as CSSProperties} />
+                    </g>
+                  </mask>
+                </g>
+              );
+            })}
             <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="6" className="stroke-gold" strokeOpacity="0.55" strokeWidth="1.5" />
             </pattern>
@@ -104,20 +124,22 @@ export function GangSheetIllustration() {
                 data-first={i === 0 ? "true" : undefined}
                 style={{ "--bt-sheet-index": i } as CSSProperties}
               >
+                <g mask={`url(#${uid}-print-${i})`}>
                 {layout.cells.map((cell, n) => (
                   <Shape key={n} cell={cell} />
                 ))}
                 <rect x={tailX} y={Y0 + 0.5} width={tailW} height={SHEET_H - 1} className="fill-gold/10" />
                 <rect x={tailX} y={Y0 + 0.5} width={tailW} height={SHEET_H - 1} fill={`url(#${hatchId})`} />
                 <line x1={tailX} y1={Y0} x2={tailX} y2={Y0 + SHEET_H} className="stroke-ink" strokeWidth="1" strokeDasharray="4 3" />
+                </g>
                 {layout.extra_pieces > 0 && (
-                  <>
+                  <g mask={`url(#${uid}-label-${i})`}>
                     <line x1={leaderX} y1={Y0 + SHEET_H - 7} x2={leaderX} y2={Y0 + SHEET_H + 8} className="stroke-ink" strokeWidth="1" />
                     <circle cx={leaderX} cy={Y0 + SHEET_H - 7} r="1.8" className="fill-ink" />
                     <text x={X0 + SHEET_W} y={Y0 + SHEET_H + 17} textAnchor="end" className="fill-ink font-sans" fontSize="9.5" fontWeight="600">
                       Room for {layout.extra_pieces} more at no extra cost
                     </text>
-                  </>
+                  </g>
                 )}
               </g>
             );

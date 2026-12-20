@@ -242,16 +242,21 @@
 
 /*
  * Homepage sheet illustration: three finished layouts take turns, 6s each:
- * fade in 0.6s, hold 4.8s, fade out 0.6s to the bare sheet before the next
- * fades in. They never overlap (overlapping layouts looked muddy). Opacity only. Without the animation (reduced
+ * print reveal 0.6s, hold 4.8s, fade out 0.6s to bare film before the next
+ * prints. A 12-unit soft edge travels at constant speed; artwork never moves.
+ * Without animation (reduced
  * motion, or stopped by its button) the first layout shows complete.
  */
 @keyframes bt-sheet-cycle {
-  0% { opacity: 0; }
-  3.3333% { opacity: 1; }
+  0% { opacity: 1; }
   30% { opacity: 1; }
   33.3333% { opacity: 0; }
   100% { opacity: 0; }
+}
+
+@keyframes bt-sheet-print {
+  0% { transform: translateX(calc(-1 * var(--bt-print-travel))); }
+  3.3333%, 100% { transform: translateX(0); }
 }
 
 .bt-sheet-layer {
@@ -265,6 +270,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .bt-sheet-cycle .bt-sheet-layer {
     animation: bt-sheet-cycle 18s linear infinite both;
+    animation-delay: calc(var(--bt-sheet-index) * 6s - 0.6s);
+  }
+  .bt-sheet-cycle .bt-sheet-print {
+    animation: bt-sheet-print 18s linear infinite both;
     animation-delay: calc(var(--bt-sheet-index) * 6s - 0.6s);
   }
 }
