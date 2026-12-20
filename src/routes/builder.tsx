@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/brand/SiteHeader";
@@ -35,6 +35,7 @@ function BuilderPage() {
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-ember">Guided builder</p><h1 className="mt-3 text-3xl sm:text-5xl">Several designs. One sheet.</h1><p className="mt-4 max-w-xl text-stone">Choose your sizes and quantities. We'll lay out the rows together and calculate your sheet price.</p>
       <ol className="my-8 grid grid-cols-3 gap-2 border-y border-line py-4 text-xs sm:text-sm" aria-label="Builder steps">{["Designs", "Sizes & quantities", "Result"].map((name, i) => <li key={name} aria-current={step === i + 1 ? "step" : undefined} className={step === i + 1 ? "font-bold text-ember" : "text-stone"}>{i + 1}. {name}</li>)}</ol>
       {step === 1 && <DesignUploader designs={designs} onChange={edit} />}
+      {step === 2 && <p className="mb-6 text-sm text-stone">Wide artwork, or just one design? <Link to="/upload" className="font-medium text-ink underline underline-offset-4">Upload it on its own →</Link></p>}
       {step === 2 && <fieldset disabled={busy} className="min-w-0"><SizeRows designs={designs} onChange={edit} /></fieldset>}
       {step === 3 && quote && <ResultPanel quote={quote} designs={designs} busy={busy || added} onAdd={() => saveMutation.mutate({ data: builtInputs(designs) })} />}
       {(quoteMutation.error || saveMutation.error) && <p role="alert" className="mt-5 text-sm text-ember">{(quoteMutation.error || saveMutation.error)?.message}</p>}

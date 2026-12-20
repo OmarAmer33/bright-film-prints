@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { SiteHeader } from "@/components/brand/SiteHeader";
@@ -80,6 +80,7 @@ function UploadPage() {
             Drop a single piece of artwork, pick a size and quantity — or upload a finished
             22"-wide gang sheet and price it by length.
           </p>
+          <p className="mt-3 text-sm text-ink/70">Several designs on one sheet? <Link to="/builder" className="font-medium text-ink underline underline-offset-4">Use the builder →</Link></p>
         </header>
         <UploadFlow pricing={pricing} />
       </main>

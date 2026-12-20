@@ -6,7 +6,8 @@
 - [x] Live checks 2026-12-19: real wizard run, wrong-claim rejection, mixed-field rejection, DIY + gang-sheet Stripe redirect, admin manifest, /upload both modes with all three DPI levels — passed.
 - [ ] Open finding: wizard payload with claimed_breakdown missing is rejected with "Built sheets require a claimed sheet breakdown.", not the existing guard's text — waits on the owner's decision.
 - [ ] Open decision: the migration tool adds drizzle-kit, drizzle-orm and postgres to package.json; reverted each time — waits on the owner's decision.
-- [ ] Verify /builder by published URL — waits on publishing.
+- [x] /builder verified on the published URL by the owner; linked into the site 2026-12-20 (not yet published).
+- [ ] Open product decision (logged, not to be fixed without the owner): the builder cannot turn art 90°, so art wider than 21.875 in can only be ordered through single-design /upload. Retiring that flow would need rotate in the builder first.
 
 # Launch sweep — test data from 2026-12-19 checks
 Delete built_sheet_rows before uploads (restrict foreign key).

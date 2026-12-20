@@ -27,13 +27,13 @@ function HowItWorks() {
   const steps = [
     {
       n: "01",
-      title: "Upload your art",
-      body: "Drop in a print-ready PNG. For the cleanest press, use a transparent background and high-resolution artwork.",
+      title: "Upload your designs",
+      body: "Drop in print-ready PNGs. For the cleanest press, use transparent backgrounds and high-resolution artwork.",
     },
     {
       n: "02",
-      title: "We size it automatically",
-      body: "Our calculator lays your design across a 22-inch-wide sheet and prices it by the linear foot, from a 3-foot minimum. Add quantity and the price updates live.",
+      title: "We lay them out automatically",
+      body: "Choose a size and quantity for each design. We lay them out together across a 22-inch-wide sheet and price it by the linear foot, from a 3-foot minimum.",
     },
     {
       n: "03",
@@ -91,7 +91,7 @@ function HowItWorks() {
 
             <div className="mt-10">
               <Link
-                to="/upload"
+                to="/builder"
                 className="inline-flex items-center rounded-pill bg-ink px-6 py-3 text-sm font-bold text-paper transition-colors hover:bg-ink/85"
               >
                 Start your sheet →

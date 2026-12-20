@@ -138,7 +138,7 @@ function PriceByLength({ tiers }: { tiers: PricingRow[] }) {
         </p>
         <div className="mt-4">
           <Link
-            to="/upload"
+            to="/builder"
             className="inline-flex items-center rounded-pill bg-ink px-6 py-3 text-sm font-bold text-paper"
           >
             Start your sheet →
@@ -315,11 +315,11 @@ function ClosingCTA() {
       <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-8 text-center sm:px-6 md:py-16">
         <h2 className="text-3xl text-ink sm:text-4xl md:text-5xl">Ready to print?</h2>
         <p className="mt-4 max-w-xl text-lg text-ink/70">
-          Not sure what size you need? Upload your art and our calculator sizes the sheet for you.
+          Not sure what size you need? Upload your designs and we size the sheet for you.
         </p>
         <div className="mt-8">
           <Link
-            to="/upload"
+            to="/builder"
             className="inline-flex items-center rounded-pill bg-ink px-6 py-3 text-sm font-bold text-paper"
           >
             Start your sheet

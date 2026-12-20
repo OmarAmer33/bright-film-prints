@@ -105,10 +105,10 @@ function CartPage() {
           <div className="mt-10 rounded-card border border-line bg-paper p-10 text-center">
             <p className="text-ink/70">Your cart is empty.</p>
             <Link
-              to="/upload"
+              to="/builder"
               className="mt-5 inline-flex rounded-pill bg-ink px-5 py-2 text-sm font-bold text-paper"
             >
-              Upload art →
+              Build a gang sheet →
             </Link>
           </div>
         ) : (

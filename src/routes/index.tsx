@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/brand/SiteHeader";
 import { SiteFooter } from "@/components/brand/SiteFooter";
 import { PriceTicker } from "@/components/brand/PriceTicker";
@@ -99,13 +99,19 @@ function Hero() {
 
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <GradientButton to="/upload" search={{ mode: "wholesaler" }} size="lg">
-              Upload your gang sheet →
+            <GradientButton to="/builder" size="lg">
+              Build a gang sheet →
             </GradientButton>
-            <GradientButton to="/upload" size="lg" variant="outline">
-              Upload your artwork
+            <GradientButton to="/upload" search={{ mode: "wholesaler" }} size="lg" variant="outline">
+              I have a gang sheet file
             </GradientButton>
           </div>
+          <p className="mt-4 text-sm text-ink/70">
+            Just one design?{" "}
+            <Link to="/upload" className="font-medium text-ink underline underline-offset-4 hover:text-ember">
+              Upload it and we'll size the sheet →
+            </Link>
+          </p>
 
           <div className="mt-8">
             <PriceTicker size="3 ft" price="$19.99" perSqFt="$3.63 / sq ft" />
@@ -190,8 +196,8 @@ function HowItWorks() {
   const steps = [
     {
       n: "01",
-      title: "Upload or build",
-      body: "Drop a print-ready PNG or arrange your art on a gang sheet in the browser.",
+      title: "Build or upload",
+      body: "Add your designs with sizes and quantities and we lay them out on one sheet — or upload a print-ready gang sheet.",
     },
     {
       n: "02",
@@ -220,7 +226,15 @@ function HowItWorks() {
           <Reveal key={s.n} delay={i * 90}>
             <li className="bt-hover-lift h-full rounded-card border border-line bg-paper p-6 shadow-warm/40 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-warm motion-reduce:hover:translate-y-0">
               <div className="font-mono text-sm text-stone">{s.n}</div>
-              <h3 className="mt-2 text-xl text-ink">{s.title}</h3>
+              <h3 className="mt-2 text-xl text-ink">
+                {i === 0 ? (
+                  <Link to="/builder" className="underline decoration-ember decoration-2 underline-offset-4 hover:text-ember">
+                    {s.title} →
+                  </Link>
+                ) : (
+                  s.title
+                )}
+              </h3>
               <p className="mt-2 text-ink/70">{s.body}</p>
             </li>
           </Reveal>
@@ -311,11 +325,11 @@ function ClosingCTA() {
             Ready to see your art on a shirt?
           </h2>
           <p className="mt-4 max-w-xl text-lg text-ink/70">
-            Upload a PNG, pick a size, and we'll get it printed and on its way.
+            Upload your designs, pick sizes and quantities, and we'll get it printed and on its way.
           </p>
 
           <div className="mt-8">
-            <GradientButton to="/upload" size="lg">
+            <GradientButton to="/builder" size="lg">
               Start your order →
             </GradientButton>
           </div>

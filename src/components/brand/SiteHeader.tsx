@@ -87,7 +87,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <CartLink />
           <Link
-            to="/upload"
+            to="/builder"
             className="inline-flex items-center rounded-pill bg-ink px-4 py-2 text-sm font-bold text-paper transition-colors hover:bg-ink/85"
           >
             Start order

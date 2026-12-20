@@ -265,7 +265,7 @@ function LoggedInView({ session }: { session: Session }) {
         ) : !orders || orders.length === 0 ? (
           <p className="text-ink/60 text-sm">
             No orders yet.{" "}
-            <Link to="/upload" className="text-ink underline underline-offset-2">
+            <Link to="/builder" className="text-ink underline underline-offset-2">
               Start your first order
             </Link>
             .
