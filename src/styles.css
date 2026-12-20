@@ -254,9 +254,21 @@
   100% { opacity: 0; }
 }
 
-@keyframes bt-sheet-print {
-  0% { transform: translateX(calc(-1 * var(--bt-print-travel))); }
-  6.111111%, 100% { transform: translateX(0); }
+@property --bt-print-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes bt-panel-print {
+  0% { --bt-print-progress: 0; }
+  18.333333%, 100% { --bt-print-progress: 1; }
+}
+
+/* The absolutely positioned panel already has a fixed size. Query its two
+ * dimensions to map the SVG's centred, aspect-fitted coordinates onto text. */
+.bt-media-slot > div {
+  container-type: size;
 }
 
 .bt-sheet-layer {
@@ -268,13 +280,14 @@
 }
 
 /* Keep the original caption's reserved line box so the drawing never shrinks.
- * Whole sentences land discretely with each printing sweep, then clear as
- * the sheet finishes fading. The clock matches the sheet's -0.6s offset. */
+ * The caption and SVG masks inherit ONE travelling-edge clock. There are no
+ * sentence timings: the edge reaches each glyph at its real panel position. */
 .bt-sheet-caption {
   height: 16.5px;
   line-height: 16.5px;
   font-size: 19px;
   white-space: nowrap;
+  --bt-svg-scale: min(calc((100cqw - 24px) / 230), calc((100cqh - 24px - 8px - 16.5px) / 138));
 }
 
 .bt-sheet-caption > span {
@@ -287,35 +300,27 @@
     height: 19.25px;
     line-height: 19.25px;
     font-size: 24px;
+    --bt-svg-scale: min(calc((100cqw - 32px) / 230), calc((100cqh - 32px - 12px - 19.25px) / 138));
   }
-}
-
-@keyframes bt-sheet-caption-arrive {
-  0% { opacity: 0; }
-  12% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes bt-sheet-caption-payoff {
-  0% { opacity: 0; }
-  18.333333% { opacity: 1; }
-  100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bt-sheet-running .bt-sheet-caption > span {
-    animation: bt-sheet-caption-arrive 6s steps(1, end) -0.6s infinite both;
+  .bt-sheet-running {
+    animation: bt-panel-print 6s linear -0.6s infinite both;
   }
-  .bt-sheet-running .bt-sheet-caption > span + span {
-    animation-name: bt-sheet-caption-payoff;
+  .bt-sheet-running .bt-sheet-caption {
+    /* SVG centre is x=115; film begins at x=46. The 7-unit soft band
+     * travels 187 units. These are the SAME endpoints as the SVG gradient. */
+    mask-image: linear-gradient(to right,
+      var(--ink) calc(50% + (-76 + 187 * var(--bt-print-progress)) * var(--bt-svg-scale)),
+      transparent calc(50% + (-69 + 187 * var(--bt-print-progress)) * var(--bt-svg-scale)));
   }
   .bt-sheet-cycle .bt-sheet-layer {
     animation: bt-sheet-cycle 18s linear infinite both;
     animation-delay: calc(var(--bt-sheet-index) * 6s - 0.6s);
   }
   .bt-sheet-cycle .bt-sheet-print {
-    animation: bt-sheet-print 18s linear infinite both;
-    animation-delay: calc(var(--bt-sheet-index) * 6s - 0.6s);
+    transform: translateX(calc((var(--bt-print-progress) - 1) * var(--bt-print-travel)));
   }
 }
 
