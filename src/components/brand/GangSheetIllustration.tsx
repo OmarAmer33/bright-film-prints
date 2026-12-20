@@ -22,6 +22,11 @@ const SHEET_H = SHEET_WIDTH_IN * S;
 const SHEET_W = (SHEET_LAYOUTS[0]?.paid_in ?? 36) * S;
 const VIEW_W = X0 + SHEET_W + 4;
 const VIEW_H = Y0 + SHEET_H + 22;
+// The visible window starts inside the old left and top margins, now that the
+// width label is only three characters. The window moves; X0, Y0, VIEW_W and
+// VIEW_H do not, so every mask keeps the coordinates it has always had.
+const VIEW_X = 17;
+const VIEW_Y = 4;
 
 function Shape({ cell }: { cell: SheetCell }) {
   const x = X0 + (cell.along_in + INSET) * S;
@@ -43,13 +48,13 @@ export function GangSheetIllustration() {
   const [playing, setPlaying] = useState(true);
 
   return (
-    <div className={`absolute inset-0 flex flex-col items-center gap-2 p-3 sm:gap-3 sm:p-4 ${playing ? "bt-sheet-running" : ""}`}>
+    <div className={`absolute inset-0 flex flex-col items-center gap-1.5 px-2 pt-2 pb-3 sm:gap-2 sm:px-3 sm:pt-3 sm:pb-4 ${playing ? "bt-sheet-running" : ""}`}>
       <p className="bt-sheet-caption shrink-0 text-center font-display font-extrabold text-ink">
         <span>Several designs.</span>{" "}<span className="text-ember">One sheet.</span>
       </p>
       <div className="min-h-0 w-full flex-1">
         <svg
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          viewBox={`${VIEW_X} ${VIEW_Y} ${VIEW_W - VIEW_X} ${VIEW_H - VIEW_Y}`}
           role="img"
           aria-labelledby={titleId}
           aria-describedby={descId}
@@ -95,13 +100,13 @@ export function GangSheetIllustration() {
           <g aria-hidden="true">
           {/* Width dimension rule on the short edge; label kept horizontal. */}
           <g className="stroke-ink" strokeWidth="1" fill="none">
-            <line x1={X0 - 8} y1={Y0} x2={X0 - 8} y2={Y0 + SHEET_H} />
-            <line x1={X0 - 12} y1={Y0} x2={X0 - 4} y2={Y0} />
-            <line x1={X0 - 12} y1={Y0 + SHEET_H} x2={X0 - 4} y2={Y0 + SHEET_H} />
+            <line x1={X0 - 6} y1={Y0} x2={X0 - 6} y2={Y0 + SHEET_H} />
+            <line x1={X0 - 9} y1={Y0} x2={X0 - 3} y2={Y0} />
+            <line x1={X0 - 9} y1={Y0 + SHEET_H} x2={X0 - 3} y2={Y0 + SHEET_H} />
           </g>
-          <text textAnchor="end" className="fill-ink font-sans" fontSize="9" fontWeight="600">
-            <tspan x={X0 - 15} y={Y0 + SHEET_H / 2 - 2}>22</tspan>
-            <tspan x={X0 - 15} dy="10.5">inches</tspan>
+          {/* Double prime (U+2033), the inch mark; the description above keeps the word. */}
+          <text x={X0 - 12} y={Y0 + SHEET_H / 2 + 3.3} textAnchor="end" className="fill-ink font-sans" fontSize="9.5" fontWeight="600">
+            {"22\u2033"}
           </text>
 
           {/* Film sheet */}

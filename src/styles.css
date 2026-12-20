@@ -290,10 +290,18 @@
 
 @media (min-width: 640px) {
   .bt-sheet-caption {
+    --bt-caption-edge: 12.6px;
+  }
+}
+
+/* The larger caption only where the panel is wide enough for it: the single
+ * column from 640px, and the two-column hero from 1024px. Between 768px and
+ * 1023px the panel is narrower than the 24px caption, so the smaller size holds. */
+@media (min-width: 640px) and (max-width: 767.98px), (min-width: 1024px) {
+  .bt-sheet-caption {
     height: 19.25px;
     line-height: 19.25px;
     font-size: 24px;
-    --bt-caption-edge: 12.6px;
   }
 }
 
