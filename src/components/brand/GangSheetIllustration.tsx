@@ -44,6 +44,9 @@ export function GangSheetIllustration() {
 
   return (
     <div className="absolute inset-0 flex flex-col items-center gap-2 p-3 sm:gap-3 sm:p-4">
+      <p className="bt-sheet-caption shrink-0 text-center font-display font-extrabold text-ink">
+        <span>Several designs.</span>{" "}<span className="text-ember">One sheet.</span>
+      </p>
       <div className="min-h-0 w-full flex-1">
         <svg
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -147,9 +150,6 @@ export function GangSheetIllustration() {
           </g>
         </svg>
       </div>
-      <p className="bt-sheet-caption shrink-0 text-center font-display font-extrabold text-ink">
-        <span>Several designs.</span>{" "}<span>One sheet.</span>
-      </p>
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
