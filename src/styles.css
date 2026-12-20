@@ -268,12 +268,12 @@
 }
 
 /* Keep the original caption's reserved line box so the drawing never shrinks.
- * Whole sentences appear once, discretely, against the first printing sweep
- * (which starts 0.6s into its clock); they never fade or join the sheet cycle. */
+ * Whole sentences land discretely with each printing sweep, then clear as
+ * the sheet finishes fading. The clock matches the sheet's -0.6s offset. */
 .bt-sheet-caption {
   height: 16.5px;
   line-height: 16.5px;
-  font-size: 18px;
+  font-size: 19px;
   white-space: nowrap;
 }
 
@@ -291,16 +291,23 @@
 }
 
 @keyframes bt-sheet-caption-arrive {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bt-sheet-caption-payoff {
+  0% { opacity: 0; }
+  18.333333% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bt-sheet-caption > span {
-    animation: bt-sheet-caption-arrive 1ms steps(1, end) 120ms 1 both;
+  .bt-sheet-running .bt-sheet-caption > span {
+    animation: bt-sheet-caption-arrive 6s steps(1, end) -0.6s infinite both;
   }
-  .bt-sheet-caption > span + span {
-    animation-delay: 500ms;
+  .bt-sheet-running .bt-sheet-caption > span + span {
+    animation-name: bt-sheet-caption-payoff;
   }
   .bt-sheet-cycle .bt-sheet-layer {
     animation: bt-sheet-cycle 18s linear infinite both;

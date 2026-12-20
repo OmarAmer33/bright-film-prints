@@ -43,7 +43,7 @@ export function GangSheetIllustration() {
   const [playing, setPlaying] = useState(true);
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center gap-2 p-3 sm:gap-3 sm:p-4">
+    <div className={`absolute inset-0 flex flex-col items-center gap-2 p-3 sm:gap-3 sm:p-4 ${playing ? "bt-sheet-running" : ""}`}>
       <p className="bt-sheet-caption shrink-0 text-center font-display font-extrabold text-ink">
         <span>Several designs.</span>{" "}<span className="text-ember">One sheet.</span>
       </p>
