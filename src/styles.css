@@ -268,9 +268,15 @@
 }
 
 /* Keep the original caption's reserved line box so the drawing never shrinks.
- * Whole sentences land discretely with each printing sweep, then clear as
- * the sheet finishes fading. The clock matches the sheet's -0.6s offset. */
+ * The caption has its OWN wipe: its own mask and its own animation. It shares
+ * nothing with the sheet's per-layout masks, which must never depend on it.
+ * Glyphs are taller than the reserved line box and a mask crops to the box,
+ * so the box is padded and the padding cancelled by margins: same layout. */
 .bt-sheet-caption {
+  box-sizing: content-box;
+  padding-block: 8px;
+  margin-block: -8px;
+  --bt-caption-edge: 10px;
   height: 16.5px;
   line-height: 16.5px;
   font-size: 19px;
@@ -287,27 +293,26 @@
     height: 19.25px;
     line-height: 19.25px;
     font-size: 24px;
+    --bt-caption-edge: 12.6px;
   }
 }
 
-@keyframes bt-sheet-caption-arrive {
-  0% { opacity: 0; }
-  12% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes bt-sheet-caption-payoff {
-  0% { opacity: 0; }
-  18.333333% { opacity: 1; }
-  100% { opacity: 0; }
+/* A soft edge crosses the caption left to right in 1085ms, then the caption
+ * holds until its loop restarts. Fixed timing, no measured coordinates: the
+ * wipe starts 117ms before the sheet's sweep (delay -0.717s vs -0.6s) because
+ * the centred caption begins left of the film. At 390 and from 1280 up this
+ * puts the edge where the sheet's edge is; in between it is an approximation. */
+@keyframes bt-sheet-caption-wipe {
+  0% { mask-position: 100% 0; }
+  18.083333%, 100% { mask-position: 0% 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bt-sheet-running .bt-sheet-caption > span {
-    animation: bt-sheet-caption-arrive 6s steps(1, end) -0.6s infinite both;
-  }
-  .bt-sheet-running .bt-sheet-caption > span + span {
-    animation-name: bt-sheet-caption-payoff;
+  .bt-sheet-running .bt-sheet-caption {
+    mask-image: linear-gradient(to right, var(--ink) calc(50% - var(--bt-caption-edge) / 2), transparent calc(50% + var(--bt-caption-edge) / 2));
+    mask-size: calc(200% + var(--bt-caption-edge)) 100%;
+    mask-repeat: no-repeat;
+    animation: bt-sheet-caption-wipe 6s linear -0.717s infinite both;
   }
   .bt-sheet-cycle .bt-sheet-layer {
     animation: bt-sheet-cycle 18s linear infinite both;
