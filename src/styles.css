@@ -27,10 +27,6 @@
   /* Signature gradient — used sparingly */
   --gradient-sun: linear-gradient(135deg, var(--gold) 0%, var(--sun) 52%, var(--ember) 100%);
   --gradient-text: linear-gradient(135deg, var(--sun) 0%, var(--ember) 100%);
-  /* Headline text only: --sun is 2.17:1 over the hero sunburst, below the 3:1
-   * large text needs. #CB6000 is the brand orange's hue darkened until the
-   * drawn gradient measures 3.06:1 there. Do not use --sun for text this size. */
-  --gradient-text-headline: linear-gradient(135deg, #CB6000 0%, var(--ember) 100%);
 
   /* Radii */
   --radius: 0.75rem;        /* base */
@@ -181,13 +177,6 @@
 
 @utility text-gradient-accent {
   background-image: var(--gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-@utility text-gradient-headline {
-  background-image: var(--gradient-text-headline);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
