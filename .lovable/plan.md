@@ -4,7 +4,7 @@ Nothing is published by this plan.
 
 ## Item 0 — revert the gradient (own commit, done first)
 
-- Restore `src/styles.css` and `src/routes/index.tsx` from commit `7438403` (file restore, not a history rewrite). That removes `--gradient-text-headline`, its comment and the `@utility text-gradient-headline` block (11 lines) and puts `text-gradient-accent` back on the headline span (1 line). I confirmed those 12 lines are the only differences between `7438403` and today in these two files.
+- Restore `src/styles.css` and `src/routes/index.tsx` from commit `7438403` (file restore, not a history rewrite). That removes `--gradient-text-headline`, its comment and the `@utility text-gradient-headline` block (11 lines) and puts `text-gradient-accent` back on the headline span (1 line). Those 12 lines are the only differences from `7438403` in these two files (checked).
 - Bucket limits are not touched by this step.
 - Proof shown in the report: `git diff 7438403 -- src/styles.css src/routes/index.tsx` printing nothing, with its exit code.
 - The two contrast figures are recorded as accepted and will not be raised again.
@@ -18,7 +18,7 @@ Nothing is published by this plan.
 | Can storage return only the start of a file? | Yes. Asking for the first 64 KB of the 47.2 MB test PNG returned exactly 65,536 bytes (`206`, `content-range: bytes 0-65535/47202515`) and the existing reader got 6600 × 2383 from it. |
 | What sits in front of storage? | A Cloudflare edge (`server: cloudflare`). Edges like this often cap the size of one request. I have not measured the cap; the earlier 60 MB rejection came from the bucket limit and proves nothing about it. |
 | Signed upload targets | Supported by the installed storage client. One path each, cannot overwrite, valid for 2 hours. The 2 hours is fixed by storage and cannot be shortened. |
-| Current bucket | 50 MB cap, PNG / JPEG / PDF only, 64 objects, about 173 MB in total. Visitors have no direct access; only the server can read or write. |
+| Current bucket | 50 MB cap, PNG / JPEG / PDF, 64 objects, about 173 MB. Only the server can read or write. |
 | Platform ceilings | One file: 2 GB project-wide by default, raisable to 5 GB. Total storage: no fixed quota documented; stored files and transfer are billed as Cloud usage, with no per-GB rate published. |
 
 ### Approach
@@ -40,7 +40,7 @@ browser                      server                         storage
 - If single requests pass at full size: one request per file, with a progress bar.
 - If the edge refuses large single requests: storage's chunked resumable protocol (6 MB pieces, resumes after a dropped connection), written by hand with the browser's own requests, so no new package. If that turns out to need a package, I stop and tell you before touching `package.json`.
 
-I will report which one the probe selected and the status codes behind it. My expectation is the chunked route; it is also the better experience for a 20-minute upload.
+I will report which one the probe selected and the status codes behind it. I expect the chunked route; it also suits a 20-minute upload better.
 
 ### How each constraint is met
 
@@ -58,9 +58,9 @@ I will report which one the probe selected and the status codes behind it. My ex
    - No row exists until `complete` succeeds, so a failed upload cannot leave a stale row.
    - The customer sees a plain message with a "Try again" action; retry requests a new target (or resumes, on the chunked route).
    - Leaving the page mid-upload gets a browser warning.
-   - Files that reach storage but are never completed: a daily cleanup deletes objects older than 24 hours that have no row. I will read the platform's scheduling guide before building it; if scheduling needs something this project lacks, the fallback is running the same cleanup at the start of each new upload, and I will say which was used.
+   - Files that reach storage but are never completed: a daily cleanup deletes objects older than 24 hours that have no row. If scheduling needs something this project lacks, the fallback is running the same cleanup at the start of each new upload; I will say which was used.
 
-### Previews (a side effect that must be handled)
+### Previews
 
 Today the cart and the builder show a thumbnail by loading the full stored file. For a 1 GB file that would download 1 GB. For files over 20 MB the server returns no preview link and the builder shows a "PNG" tile like the existing "PDF" tile. Smaller files behave as now.
 
@@ -82,7 +82,7 @@ Today the cart and the builder show a thumbnail by loading the full stored file.
 7. Existing price guard: the two known prices unchanged (35 @ 4×4 = $19.99; 501 scenario = $170.98); a tampered breakdown still rejected at checkout.
 8. Cleanup removes an aged orphan and leaves files that have rows.
 9. Unit tests for the path, type and cap rules beside the existing tests; `bun test`; clean build.
-10. Illustration regression check (200 ms over two loops) as a must-not-change proof.
+10. Illustration regression check.
 11. All test files removed through the storage API; any that cannot be removed listed.
 12. `git diff --exit-code -- package.json bun.lock`, last.
 
