@@ -24,8 +24,10 @@ import { Route as UploadRouteImport } from './routes/upload'
 import { Route as OrdersTokenRouteImport } from './routes/orders.$token'
 import { Route as ToolsUpscaleRouteImport } from './routes/tools.upscale'
 import { Route as AdminOrdersIdRouteImport } from './routes/admin_.orders.$id'
-import { Route as ApiUploadsUploadRouteImport } from './routes/api/uploads.upload'
+import { Route as ApiUploadsCompleteRouteImport } from './routes/api/uploads.complete'
+import { Route as ApiUploadsStartRouteImport } from './routes/api/uploads.start'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe.webhook'
+import { Route as ApiPublicUploadsSweepRouteImport } from './routes/api/public/uploads.sweep'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -102,14 +104,24 @@ const AdminOrdersIdRoute = AdminOrdersIdRouteImport.update({
   path: '/admin/orders/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiUploadsUploadRoute = ApiUploadsUploadRouteImport.update({
-  id: '/api/uploads/upload',
-  path: '/api/uploads/upload',
+const ApiUploadsCompleteRoute = ApiUploadsCompleteRouteImport.update({
+  id: '/api/uploads/complete',
+  path: '/api/uploads/complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUploadsStartRoute = ApiUploadsStartRouteImport.update({
+  id: '/api/uploads/start',
+  path: '/api/uploads/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicStripeWebhookRoute = ApiPublicStripeWebhookRouteImport.update({
   id: '/api/public/stripe/webhook',
   path: '/api/public/stripe/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicUploadsSweepRoute = ApiPublicUploadsSweepRouteImport.update({
+  id: '/api/public/uploads/sweep',
+  path: '/api/public/uploads/sweep',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -129,8 +141,10 @@ export interface FileRoutesByFullPath {
   '/orders/$token': typeof OrdersTokenRoute
   '/tools/upscale': typeof ToolsUpscaleRoute
   '/admin/orders/$id': typeof AdminOrdersIdRoute
-  '/api/uploads/upload': typeof ApiUploadsUploadRoute
+  '/api/uploads/complete': typeof ApiUploadsCompleteRoute
+  '/api/uploads/start': typeof ApiUploadsStartRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
+  '/api/public/uploads/sweep': typeof ApiPublicUploadsSweepRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,8 +162,10 @@ export interface FileRoutesByTo {
   '/orders/$token': typeof OrdersTokenRoute
   '/tools/upscale': typeof ToolsUpscaleRoute
   '/admin/orders/$id': typeof AdminOrdersIdRoute
-  '/api/uploads/upload': typeof ApiUploadsUploadRoute
+  '/api/uploads/complete': typeof ApiUploadsCompleteRoute
+  '/api/uploads/start': typeof ApiUploadsStartRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
+  '/api/public/uploads/sweep': typeof ApiPublicUploadsSweepRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -168,8 +184,10 @@ export interface FileRoutesById {
   '/orders/$token': typeof OrdersTokenRoute
   '/tools/upscale': typeof ToolsUpscaleRoute
   '/admin_/orders/$id': typeof AdminOrdersIdRoute
-  '/api/uploads/upload': typeof ApiUploadsUploadRoute
+  '/api/uploads/complete': typeof ApiUploadsCompleteRoute
+  '/api/uploads/start': typeof ApiUploadsStartRoute
   '/api/public/stripe/webhook': typeof ApiPublicStripeWebhookRoute
+  '/api/public/uploads/sweep': typeof ApiPublicUploadsSweepRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -189,8 +207,10 @@ export interface FileRouteTypes {
     | '/orders/$token'
     | '/tools/upscale'
     | '/admin/orders/$id'
-    | '/api/uploads/upload'
+    | '/api/uploads/complete'
+    | '/api/uploads/start'
     | '/api/public/stripe/webhook'
+    | '/api/public/uploads/sweep'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -208,8 +228,10 @@ export interface FileRouteTypes {
     | '/orders/$token'
     | '/tools/upscale'
     | '/admin/orders/$id'
-    | '/api/uploads/upload'
+    | '/api/uploads/complete'
+    | '/api/uploads/start'
     | '/api/public/stripe/webhook'
+    | '/api/public/uploads/sweep'
   id:
     | '__root__'
     | '/'
@@ -227,8 +249,10 @@ export interface FileRouteTypes {
     | '/orders/$token'
     | '/tools/upscale'
     | '/admin_/orders/$id'
-    | '/api/uploads/upload'
+    | '/api/uploads/complete'
+    | '/api/uploads/start'
     | '/api/public/stripe/webhook'
+    | '/api/public/uploads/sweep'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -247,8 +271,10 @@ export interface RootRouteChildren {
   OrdersTokenRoute: typeof OrdersTokenRoute
   ToolsUpscaleRoute: typeof ToolsUpscaleRoute
   AdminOrdersIdRoute: typeof AdminOrdersIdRoute
-  ApiUploadsUploadRoute: typeof ApiUploadsUploadRoute
+  ApiUploadsCompleteRoute: typeof ApiUploadsCompleteRoute
+  ApiUploadsStartRoute: typeof ApiUploadsStartRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
+  ApiPublicUploadsSweepRoute: typeof ApiPublicUploadsSweepRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -358,11 +384,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrdersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/uploads/upload': {
-      id: '/api/uploads/upload'
-      path: '/api/uploads/upload'
-      fullPath: '/api/uploads/upload'
-      preLoaderRoute: typeof ApiUploadsUploadRouteImport
+    '/api/uploads/complete': {
+      id: '/api/uploads/complete'
+      path: '/api/uploads/complete'
+      fullPath: '/api/uploads/complete'
+      preLoaderRoute: typeof ApiUploadsCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/uploads/start': {
+      id: '/api/uploads/start'
+      path: '/api/uploads/start'
+      fullPath: '/api/uploads/start'
+      preLoaderRoute: typeof ApiUploadsStartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/stripe/webhook': {
@@ -370,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/stripe/webhook'
       fullPath: '/api/public/stripe/webhook'
       preLoaderRoute: typeof ApiPublicStripeWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/uploads/sweep': {
+      id: '/api/public/uploads/sweep'
+      path: '/api/public/uploads/sweep'
+      fullPath: '/api/public/uploads/sweep'
+      preLoaderRoute: typeof ApiPublicUploadsSweepRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -391,8 +431,10 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersTokenRoute: OrdersTokenRoute,
   ToolsUpscaleRoute: ToolsUpscaleRoute,
   AdminOrdersIdRoute: AdminOrdersIdRoute,
-  ApiUploadsUploadRoute: ApiUploadsUploadRoute,
+  ApiUploadsCompleteRoute: ApiUploadsCompleteRoute,
+  ApiUploadsStartRoute: ApiUploadsStartRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
+  ApiPublicUploadsSweepRoute: ApiPublicUploadsSweepRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { UploadError, uploadFile, type UploadResult, type UploadSession } from "@/lib/upload-client";
+import { UPLOAD_SIZE_COPY } from "@/lib/uploads-core";
 
-export type UploadResult = {
-  id: string;
-  path: string;
-  signed_url: string | null;
-  width_px: number | null;
-  height_px: number | null;
-  mime: string;
-};
+export type { UploadResult };
 
 export function DropZone({
   onUploaded,
@@ -19,22 +14,22 @@ export function DropZone({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [progress, setProgress] = useState(0);
+  // The file that failed, and where it stopped, so "Try again" can continue it.
+  const [failed, setFailed] = useState<{ file: File; session: UploadSession | null } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  async function upload(file: File) {
+  async function upload(file: File, resume: UploadSession | null = null) {
+    if (busy) return;
     setError(null);
+    setFailed(null);
+    setProgress(0);
     setBusy(true);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/uploads/upload", { method: "POST", body: fd });
-      const json = (await res.json()) as UploadResult | { error: string };
-      if (!res.ok || "error" in json) {
-        throw new Error("error" in json ? json.error : "Upload failed");
-      }
-      onUploaded(json);
+      onUploaded(await uploadFile(file, { onProgress: setProgress, resume }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
+      setFailed({ file, session: e instanceof UploadError ? e.session : null });
     } finally {
       setBusy(false);
     }
@@ -66,13 +61,26 @@ export function DropZone({
           type="file"
           accept="image/png,image/jpeg,application/pdf"
           className="hidden"
+          disabled={busy}
           onChange={(e) => {
             const f = e.target.files?.[0];
+            e.target.value = "";
             if (f) void upload(f);
           }}
         />
         {busy ? (
-          <p className="font-mono text-sm text-ink/70">Uploading…</p>
+          <div className="w-full max-w-sm">
+            <p className="font-mono text-sm text-ink/70" aria-live="polite">
+              Uploading… {Math.floor(progress * 100)}%
+            </p>
+            <progress
+              className="mt-3 h-2 w-full accent-ink"
+              aria-label="Upload progress"
+              max={1}
+              value={progress}
+            />
+            <p className="mt-2 text-xs text-stone">Keep this page open until it finishes.</p>
+          </div>
         ) : current ? (
           <>
             <p className="font-mono text-sm text-ink">
@@ -86,12 +94,23 @@ export function DropZone({
         ) : (
           <>
             <p className="text-lg text-ink">Drop your art here, or click to choose</p>
-            <p className="mt-2 text-sm text-stone">PNG, JPG, or PDF · up to 50&nbsp;MB</p>
+            <p className="mt-2 text-sm text-stone">{UPLOAD_SIZE_COPY}</p>
           </>
         )}
       </label>
       {error && (
-        <p className="mt-2 font-mono text-sm text-ember">{error}</p>
+        <div role="alert" className="mt-2">
+          <p className="font-mono text-sm text-ember">{error}</p>
+          {failed && (
+            <button
+              type="button"
+              className="mt-2 rounded-pill border border-ink px-4 py-1.5 text-sm font-medium text-ink hover:bg-ink hover:text-paper"
+              onClick={() => void upload(failed.file, failed.session)}
+            >
+              Try again
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
