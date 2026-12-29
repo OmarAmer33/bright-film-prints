@@ -57,8 +57,7 @@ I will report which one the probe selected and the status codes behind it. I exp
 6. **Failure and abandoned files.**
    - No row exists until `complete` succeeds, so a failed upload cannot leave a stale row.
    - The customer sees a plain message with a "Try again" action; retry requests a new target (or resumes, on the chunked route).
-   - Leaving the page mid-upload gets a browser warning.
-   - Files that reach storage but are never completed: a daily cleanup deletes objects older than 24 hours that have no row. If scheduling needs something this project lacks, the fallback is running the same cleanup at the start of each new upload; I will say which was used.
+      - Files that reach storage but are never completed: a daily cleanup deletes objects older than 24 hours that have no row. If scheduling needs something this project lacks, the fallback is running the same cleanup at the start of each new upload; I will say which was used.
 
 ### Previews
 
