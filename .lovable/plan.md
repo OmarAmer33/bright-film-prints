@@ -16,14 +16,14 @@ Nothing is published by this plan.
 | Question | Result |
 | --- | --- |
 | Can storage return only the start of a file? | Yes. Asking for the first 64 KB of the 47.2 MB test PNG returned exactly 65,536 bytes (`206`, `content-range: bytes 0-65535/47202515`) and the existing reader got 6600 × 2383 from it. |
-| What sits in front of storage? | A Cloudflare edge (`server: cloudflare`). Edges like this often cap the size of one request. I have not measured the cap; the earlier 60 MB rejection came from the bucket limit and proves nothing about it. |
+| What sits in front of storage? | A Cloudflare edge (`server: cloudflare`). Such edges often cap one request's size. Unmeasured; the earlier 60 MB rejection came from the bucket limit and proves nothing here. |
 | Signed upload targets | Supported by the installed storage client. One path each, cannot overwrite, valid for 2 hours. The 2 hours is fixed by storage and cannot be shortened. |
 | Current bucket | 50 MB cap, PNG / JPEG / PDF, 64 objects, about 173 MB. Only the server can read or write. |
 | Platform ceilings | One file: 2 GB project-wide by default, raisable to 5 GB. Total storage: no fixed quota documented; stored files and transfer are billed as Cloud usage, with no per-GB rate published. |
 
 ### Approach
 
-Signed direct-to-storage upload, as you outlined. I looked for something better and did not find it: any route through the app's server keeps the memory ceiling.
+Signed direct-to-storage upload, as you outlined. I found nothing better: any route through the app's server keeps the memory ceiling.
 
 ```text
 browser                      server                         storage
@@ -91,7 +91,6 @@ Today the cart and the builder show a thumbnail by loading the full stored file.
 - New: `src/lib/uploads-core.ts` (pure rules: allowed types, extension map, per-type caps, signature sniffing), `src/lib/uploads.server.ts` (target creation, object verification, ranged read, row insert, cleanup), `src/routes/api/uploads.start.ts`, `src/routes/api/uploads.complete.ts`, `src/lib/upload-client.ts`.
 - Changed: `DropZone.tsx`, `DesignUploader.tsx` (transport, copy, large-file tile). Removed: `src/routes/api/uploads.upload.ts`.
 - Storage: `storage_update_bucket(name="uploads", file_size_limit="1650MB")`; MIME list unchanged.
-- Ranged read: direct request to the object endpoint with a `Range` header using the server's own credentials.
 - Untouched: `pricing-core.ts`, `image-dims.server.ts`, `GangSheetIllustration.tsx`, `gang-sheet-layouts.ts`, `src/styles.css` after Item 0, the hero, `package.json`, `bun.lock`, the database schema.
 
 ## Decisions for you
